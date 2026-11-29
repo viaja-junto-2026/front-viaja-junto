@@ -1,19 +1,11 @@
-import { BedDouble, Bus, Compass, MapPin, Utensils, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { paths } from '../../routes/paths'
 import type { Activity } from '../../services/activities'
-import { activityTypeLabels, type ActivityType } from '../../utils/labels'
+import { activityTypeLabels } from '../../utils/labels'
+import { activityTypeIcons } from './activityTypeIcons'
 import { CoverPhoto } from '../ui/CoverPhoto'
 import { focusRing } from '../ui/focus'
 import { IconCircle } from '../ui/IconCircle'
-
-const typeIcons: Record<ActivityType, LucideIcon> = {
-  TOUR: Compass,
-  FOOD: Utensils,
-  LODGING: BedDouble,
-  TRANSPORT: Bus,
-  OTHER: MapPin,
-}
 
 type ExperienceCardProps = {
   activity: Activity
@@ -22,7 +14,7 @@ type ExperienceCardProps = {
 /** Card de experiência da home: foto, ícone do tipo sobre a borda, nome e cidade. */
 export function ExperienceCard({ activity }: ExperienceCardProps) {
   const { id, name, type, city, photoUrl } = activity
-  const Icon = typeIcons[type]
+  const Icon = activityTypeIcons[type]
 
   return (
     <Link

@@ -48,6 +48,21 @@ describe('DetailHero', () => {
   })
 })
 
+describe('DetailHero facts', () => {
+  it('puts the facts in the brown box below the white block', () => {
+    render(
+      <MemoryRouter>
+        <DetailHero back={{ to: '/a', label: 'Voltar' }} media={<p>foto</p>} facts={<p>dados</p>}>
+          <h1>Paris</h1>
+        </DetailHero>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('article')).not.toHaveTextContent('dados')
+    expect(screen.getByText('dados').parentElement).toHaveClass('bg-brown-espresso')
+  })
+})
+
 describe('text links and stars', () => {
   it('uses burgundy on the text links', () => {
     render(

@@ -1,9 +1,12 @@
 import { Bell } from 'lucide-react'
-import { Link, NavLink, useMatch } from 'react-router'
+import { Link, NavLink, useLocation, useMatch } from 'react-router'
 import { useAuth } from '../../auth/useAuth'
+import { useUnreadCount } from '../../hooks/useNotifications'
 import { paths } from '../../routes/paths'
+import { describeUnread } from '../../utils/unread'
 import { Avatar } from '../ui/Avatar'
 import { ButtonLink } from '../ui/ButtonLink'
+import { CountBadge } from '../ui/CountBadge'
 import { IconButtonLink } from '../ui/IconButton'
 import { BrandLogo } from './BrandLogo'
 import { topNavItems } from './navigation'
@@ -19,6 +22,7 @@ export function AppBar() {
 
   // Na home a foto já separa a barra do conteúdo, então ela fica sem a sombra.
   const isHome = useMatch(paths.home) !== null
+  const unread = useUnreadCount(useLocation().pathname)
 
   return (
     <header className={`bg-white ${isHome ? '' : 'relative z-10 shadow-md'}`.trim()}>
@@ -65,15 +69,17 @@ export function AppBar() {
         <div className="flex items-center gap-3">
           {status === 'authenticated' && user && (
             <>
-              <IconButtonLink
-                to={paths.notifications}
-                label="Notificações"
-                variant="brand"
-                shape="round"
-                size="md"
-              >
-                <Bell aria-hidden="true" size={20} />
-              </IconButtonLink>
+              <CountBadge count={unread}>
+                <IconButtonLink
+                  to={paths.notifications}
+                  label={unread > 0 ? `Notificações: ${describeUnread(unread)}` : 'Notificações'}
+                  variant="brand"
+                  shape="round"
+                  size="md"
+                >
+                  <Bell aria-hidden="true" size={20} />
+                </IconButtonLink>
+              </CountBadge>
               <Link
                 to={paths.profile}
                 aria-label={`Perfil de ${user.name}`}

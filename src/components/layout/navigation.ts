@@ -11,7 +11,6 @@ export interface NavItem {
 export const topNavItems: Pick<NavItem, 'label' | 'to'>[] = [
   { label: 'Minhas viagens', to: paths.trips },
   { label: 'Descobrir', to: paths.destinations },
-  { label: 'Avaliações', to: paths.reviews },
 ]
 
 /** Destinos da barra inferior (celular). */

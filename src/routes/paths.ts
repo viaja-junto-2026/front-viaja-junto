@@ -14,7 +14,6 @@ export const paths = {
   tripDetails: (id: string) => `/trips/${id}`,
   tripEdit: (id: string) => `/trips/${id}/edit`,
   join: '/join',
-  reviews: '/reviews',
   notifications: '/notifications',
   profile: '/profile',
 } as const

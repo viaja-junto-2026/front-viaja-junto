@@ -101,4 +101,18 @@ describe('collaboration services', () => {
     await expect(getUserName('bia')).resolves.toBe('Bia')
     expect(request(fetchMock).url).toBe('http://api.test/api/users/bia')
   })
+
+  it('renames a person and lists the visited countries', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ id: 'u1', name: 'Gu' }))
+      .mockResolvedValueOnce(jsonResponse([{ country: 'França', countryCode: 'FR', tripCount: 1 }]))
+    const { updateUserName, getVisitedCountries } = await load(fetchMock)
+
+    await expect(updateUserName('u1', 'Gu')).resolves.toMatchObject({ name: 'Gu' })
+    await expect(getVisitedCountries()).resolves.toHaveLength(1)
+
+    expect(sent(fetchMock)).toEqual(['PATCH /users/u1', 'GET /users/me/visited-countries'])
+    await expect(request(fetchMock).json()).resolves.toEqual({ name: 'Gu' })
+  })
 })

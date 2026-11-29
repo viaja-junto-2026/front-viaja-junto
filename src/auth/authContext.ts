@@ -14,6 +14,8 @@ export interface AuthContextValue {
   retrySession?: () => void
   /** Guarda o token recebido do login, confirma o usuário na API e abre a sessão. */
   signIn: (token: string, expiresInSeconds?: number) => Promise<void>
+  /** Guarda os dados novos de quem está logado, depois de uma edição no perfil. */
+  updateUser: (user: User) => void
   /** Encerra a sessão no back-end e descarta o token. */
   signOut: () => Promise<void>
 }

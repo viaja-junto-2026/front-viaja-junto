@@ -67,6 +67,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const updateUser = useCallback((user: User) => {
+    setState((current) => (current.user ? { ...current, user } : current))
+  }, [])
+
   const signOut = useCallback(async () => {
     try {
       await logout()
@@ -79,8 +83,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ...state, signIn, signOut, retrySession }),
-    [state, signIn, signOut, retrySession],
+    () => ({ ...state, signIn, signOut, retrySession, updateUser }),
+    [state, signIn, signOut, retrySession, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

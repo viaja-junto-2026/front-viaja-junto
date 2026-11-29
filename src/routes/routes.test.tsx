@@ -85,6 +85,17 @@ vi.mock('../services/trips', () => ({
     meta: { page: 1, limit: 9, total: 0, totalPages: 0, hasNext: false, hasPrevious: false },
   }),
 }))
+vi.mock('../services/notifications', () => ({
+  listNotifications: vi.fn(() => new Promise(() => {})),
+  getUnreadCount: vi.fn(() => Promise.resolve(0)),
+  markNotificationRead: vi.fn(),
+  markAllNotificationsRead: vi.fn(),
+}))
+vi.mock('../services/users', () => ({
+  getUserName: vi.fn(() => Promise.resolve('Ana')),
+  getVisitedCountries: vi.fn(() => Promise.resolve([])),
+  updateUserName: vi.fn(),
+}))
 vi.mock('../services/reviews', () => ({
   listReviews: vi.fn().mockResolvedValue({
     data: [],
@@ -125,9 +136,8 @@ describe('routes', () => {
     ['/trips/1', 'Eurotrip'],
     ['/trips/1/edit', 'Editar viagem'],
     ['/join', 'Entrar com código'],
-    ['/reviews', 'Avaliações'],
     ['/notifications', 'Avisos'],
-    ['/profile', 'Perfil'],
+    ['/profile', 'Passaporte ViajaJunto'],
   ])('renders the page for %s', async (path, heading) => {
     renderAt(path)
 
@@ -223,7 +233,6 @@ describe('routes', () => {
     '/trips/new',
     '/trips/1/edit',
     '/profile',
-    '/reviews',
   ])('has no site footer on %s', (path) => {
     renderAt(path)
 
@@ -273,11 +282,21 @@ describe('routes', () => {
   })
 
   it('uses the same solid sign-in button outside the home page', () => {
-    renderAt('/reviews', routes, makeAuthValue({ status: 'unauthenticated', user: null }))
+    renderAt('/destinations', routes, makeAuthValue({ status: 'unauthenticated', user: null }))
+
+    // O botão precisa estar certo fora da home.
 
     expect(
       within(screen.getAllByRole('banner')[0]).getByRole('link', { name: 'Entrar' }),
     ).toHaveClass('bg-red-burgundy')
+  })
+
+  it('has no reviews page: reviews live on the destination and activity pages', () => {
+    renderAt('/reviews')
+
+    expect(screen.queryByRole('link', { name: 'Avaliações' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Avaliações' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /não encontrada/i })).toBeInTheDocument()
   })
 
   it('keeps the public pages open for visitors', () => {
