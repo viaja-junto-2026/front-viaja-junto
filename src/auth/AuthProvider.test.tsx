@@ -13,7 +13,8 @@ vi.mock('../services/auth', () => ({
 }))
 
 function Probe() {
-  const { status, user, sessionExpired, sessionError, retrySession, signIn, signOut } = useAuth()
+  const { status, user, sessionExpired, sessionError, retrySession, signIn, signOut, updateUser } =
+    useAuth()
   return (
     <div>
       <p data-testid="status">{status}</p>
@@ -21,6 +22,7 @@ function Probe() {
       <p data-testid="expired">{sessionExpired ? 'expired' : 'no'}</p>
       <p data-testid="error">{sessionError ? 'error' : 'no'}</p>
       <button onClick={retrySession}>retry</button>
+      <button onClick={() => updateUser({ ...testUser, name: 'Novo Nome' })}>rename</button>
       <button onClick={() => signIn('new-token', 3600).catch(() => {})}>sign in</button>
       <button onClick={() => signOut()}>sign out</button>
     </div>
@@ -66,6 +68,19 @@ describe('AuthProvider', () => {
     renderProvider()
 
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('unauthenticated'))
+  })
+
+  it('keeps the new data of the signed-in user, and ignores it without a session', async () => {
+    renderProvider()
+    await userEvent.click(screen.getByText('rename'))
+    expect(screen.getByTestId('user')).toHaveTextContent('nobody')
+
+    vi.mocked(getCurrentUser).mockResolvedValue(testUser)
+    await userEvent.click(screen.getByText('sign in'))
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+    await userEvent.click(screen.getByText('rename'))
+
+    expect(screen.getByTestId('user')).toHaveTextContent('Novo Nome')
   })
 
   it('opens the session on sign in', async () => {

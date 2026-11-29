@@ -13,6 +13,8 @@ type UsePaginatedQueryOptions<TItem, TFilters extends Filters> = {
   initialPage?: number
   initialLimit?: number
   enabled?: boolean
+  /** Para dados que mudam por fora: busca ao abrir e de novo a cada intervalo (ms). */
+  refreshEvery?: number
 }
 
 /**
@@ -27,6 +29,7 @@ export function usePaginatedQuery<TItem, TFilters extends Filters = Filters>({
   initialPage = 1,
   initialLimit = 10,
   enabled = true,
+  refreshEvery,
 }: UsePaginatedQueryOptions<TItem, TFilters>) {
   const [page, setPage] = useState(initialPage)
   const [limit, setLimitState] = useState(initialLimit)
@@ -37,6 +40,7 @@ export function usePaginatedQuery<TItem, TFilters extends Filters = Filters>({
     queryFn: () => queryFn({ page, limit, ...filters }),
     placeholderData: keepPreviousData,
     enabled,
+    ...(refreshEvery && { staleTime: 0, refetchInterval: refreshEvery }),
   })
 
   const items = query.data?.data ?? []

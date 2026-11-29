@@ -7,6 +7,9 @@ export type Stat = {
   icon: LucideIcon
 }
 
+/** Números, também os já formatados (`4,6`), têm o mesmo tamanho. */
+const isNumeric = (value: string | number) => /^\d/.test(String(value))
+
 /**
  * Resumo em 4 partes dentro da caixa marrom (`FilterPanel`). No celular é uma grade 2 x 2
  * centralizada, com colunas da mesma largura: os ícones ficam um embaixo do outro.
@@ -33,7 +36,7 @@ export function StatPanel({ label, stats }: { label: string; stats: Stat[] }) {
             <dt className="text-label-md text-beige-sand">{statLabel}</dt>
             {/* Um texto, como o papel da pessoa, fica menor no celular para caber na coluna. */}
             <dd
-              className={`tabular ${typeof value === 'number' ? 'text-numeric-lg' : 'text-numeric-md sm:text-numeric-lg'}`}
+              className={`tabular ${isNumeric(value) ? 'text-numeric-lg' : 'text-numeric-md sm:text-numeric-lg'}`}
             >
               {value}
             </dd>

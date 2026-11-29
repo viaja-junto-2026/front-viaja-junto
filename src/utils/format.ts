@@ -41,6 +41,27 @@ const dateParts = new Intl.DateTimeFormat(LOCALE, {
   timeZone: 'UTC',
 })
 
+const dateTime = new Intl.DateTimeFormat(LOCALE, {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/**
+ * Um instante, como a hora de um aviso, no fuso de quem está vendo (ao contrário das datas
+ * de calendário): `29 nov. 2026, 14:30`.
+ */
+export function formatDateTime(input: DateInput): string {
+  const date = toDate(input)
+  if (!date) return EMPTY_DATE
+  const parts = Object.fromEntries(
+    dateTime.formatToParts(date).map(({ type, value }) => [type, value]),
+  )
+  return `${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute}`
+}
+
 /** Dia, mês abreviado (`mar.`) e ano de uma data. */
 function getParts(date: Date): { day: string; month: string; year: string } {
   const parts = dateParts.formatToParts(date)

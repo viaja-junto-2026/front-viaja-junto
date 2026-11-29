@@ -12,7 +12,6 @@ import LoginPage from '../pages/LoginPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import NotificationsPage from '../pages/NotificationsPage'
 import ProfilePage from '../pages/ProfilePage'
-import ReviewsPage from '../pages/ReviewsPage'
 import TripCreatePage from '../pages/TripCreatePage'
 import TripDetailsPage from '../pages/TripDetailsPage'
 import TripEditPage from '../pages/TripEditPage'
@@ -45,7 +44,6 @@ export const routes: RouteObject[] = [
             element: <ActivityDetailsPage />,
             handle: { fullBleed: true },
           },
-          { path: paths.reviews, element: <ReviewsPage /> },
           // Rotas privadas: sem login, o usuário é levado para /login e volta depois de entrar.
           {
             element: <RequireAuth />,
@@ -59,8 +57,12 @@ export const routes: RouteObject[] = [
               },
               { path: patterns.tripEdit, element: <TripEditPage />, handle: { fullBleed: true } },
               { path: paths.join, element: <JoinTripPage />, handle: { fullBleed: true } },
-              { path: paths.notifications, element: <NotificationsPage /> },
-              { path: paths.profile, element: <ProfilePage /> },
+              {
+                path: paths.notifications,
+                element: <NotificationsPage />,
+                handle: { fullBleed: true },
+              },
+              { path: paths.profile, element: <ProfilePage />, handle: { fullBleed: true } },
             ],
           },
           { path: '*', element: <NotFoundPage /> },

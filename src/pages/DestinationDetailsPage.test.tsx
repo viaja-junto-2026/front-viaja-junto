@@ -3,11 +3,13 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthContext } from '../auth/authContext'
 import { listActivities } from '../services/activities'
 import { ApiError } from '../services/apiError'
 import { getDestinationDetails } from '../services/destinations'
 import { makeActivity, makePaginatedActivities, makePublicReview } from '../test/activities'
 import { makeDestinationDetails } from '../test/destinations'
+import { makeAuthValue } from '../test/auth'
 import { createTestQueryClient } from '../test/query'
 import DestinationDetailsPage from './DestinationDetailsPage'
 
@@ -17,11 +19,13 @@ vi.mock('../services/activities', () => ({ listActivities: vi.fn() }))
 function renderPage(initialEntry = '/destinations/d1') {
   return render(
     <QueryClientProvider client={createTestQueryClient()}>
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <Routes>
-          <Route path="/destinations/:id" element={<DestinationDetailsPage />} />
-        </Routes>
-      </MemoryRouter>
+      <AuthContext.Provider value={makeAuthValue({ status: 'unauthenticated', user: null })}>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <Routes>
+            <Route path="/destinations/:id" element={<DestinationDetailsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>
     </QueryClientProvider>,
   )
 }
@@ -68,8 +72,6 @@ describe('DestinationDetailsPage', () => {
     renderPage('/destinations/paris')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Paris' })).toBeInTheDocument()
-    expect(screen.getByText('Cidade')).toBeInTheDocument()
-    expect(screen.getByText('França')).toBeInTheDocument()
     expect(
       screen.getByText('Capital da França, conhecida pelos museus e pela gastronomia.'),
     ).toBeInTheDocument()
@@ -77,7 +79,11 @@ describe('DestinationDetailsPage', () => {
       'src',
       'https://img.test/paris.jpg',
     )
-    expect(screen.getByRole('img', { name: 'Nota 4,7 de 5' })).toHaveTextContent('4,7')
+    const summary = screen.getByLabelText('Resumo do destino')
+    expect(summary).toHaveTextContent('Nota média4,7')
+    expect(summary).toHaveTextContent('Avaliações38')
+    expect(summary).toHaveTextContent('CategoriaCidade')
+    expect(summary).toHaveTextContent('PaísFrança')
 
     const activitiesSection = screen.getByRole('region', { name: 'Atividades' })
     const louvreLink = await within(activitiesSection).findByRole('link', {
@@ -237,7 +243,10 @@ describe('DestinationDetailsPage', () => {
     fireEvent.error(photo)
 
     expect(screen.queryByRole('img', { name: 'Paris' })).not.toBeInTheDocument()
-    expect(screen.getByText('Ainda sem nota média')).toBeInTheDocument()
+    const emptySummary = screen.getByLabelText('Resumo do destino')
+    expect(emptySummary).toHaveTextContent('Nota médiaSem nota')
+    expect(emptySummary).toHaveTextContent('Categoria–')
+    expect(emptySummary).toHaveTextContent('País–')
     expect(
       await screen.findByRole('heading', { name: 'Ainda não há atividades cadastradas' }),
     ).toBeInTheDocument()

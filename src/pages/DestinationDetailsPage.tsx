@@ -3,6 +3,8 @@ import { useParams } from 'react-router'
 import { ErrorState } from '../components/feedback/ErrorState'
 import { Container } from '../components/layout/Container'
 import { LoadingSkeleton } from '../components/feedback/LoadingSkeleton'
+import { ReviewComposer } from '../components/reviews/ReviewComposer'
+import { REVIEWS_SECTION_ID } from '../components/reviews/reviewsSection'
 import { ReviewList } from '../components/reviews/ReviewList'
 import { ButtonLink } from '../components/ui/ButtonLink'
 import { PageMessage } from '../components/ui/PageMessage'
@@ -65,7 +67,7 @@ function DestinationDetailsContent({ id }: { id: string }) {
       <Container className="flex flex-col gap-16 py-12">
         <DestinationActivitiesSection destinationId={destination.id} />
 
-        <section aria-label="Avaliações" className="flex flex-col gap-6">
+        <section id={REVIEWS_SECTION_ID} aria-label="Avaliações" className="flex flex-col gap-6">
           <SectionHeader title="Avaliações">
             {destination.reviewCount > 0 && (
               <span className="text-body-sm text-gray-dim tabular">
@@ -73,6 +75,8 @@ function DestinationDetailsContent({ id }: { id: string }) {
               </span>
             )}
           </SectionHeader>
+
+          <ReviewComposer target={{ kind: 'destination', id: destination.id }} />
 
           <ReviewList
             items={destination.latestReviews}
