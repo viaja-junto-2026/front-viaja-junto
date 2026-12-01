@@ -27,6 +27,17 @@ Sobe PostgreSQL, migrations, API, dados de demonstração e o front. Não precis
 
 Para usar o login real do Google, copie `.env.example` para `.env` e preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`.
 
+### Fotos de demonstração
+
+O serviço `photos` do Docker põe no ar as fotos dos 64 destinos e de 352 dos 354 passeios do catálogo. Hotéis e restaurantes, que são inventados pelos dados de demonstração, ficam sem foto.
+
+- **Rode antes de apresentar.** Na primeira vez é preciso ter internet, e o envio leva cerca de 50 minutos, porque a API aceita poucos envios por minuto. O app já pode ser usado enquanto isso, e os destinos vêm primeiro.
+- **Nas próximas vezes**, o que já está no ar é pulado. As fotos baixadas também ficam guardadas no computador.
+- **Para acompanhar:** `docker compose logs -f photos`. Se alguma falhar, `docker compose up photos` tenta de novo.
+- `docker compose down -v` apaga os volumes, e com eles as fotos: a execução seguinte começa do zero.
+
+A lista das fotos está em [`demo-photos/manifest.json`](demo-photos/manifest.json), e a autoria e a licença de cada uma, em [`demo-photos/CREDITS.md`](demo-photos/CREDITS.md). Nenhuma imagem é guardada no repositório.
+
 ## Como rodar localmente (sem Docker)
 
 ```bash

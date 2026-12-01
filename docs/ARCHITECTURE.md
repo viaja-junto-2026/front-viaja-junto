@@ -54,7 +54,9 @@ src/
   types/        tipos compartilhados
   utils/        funções puras compartilhadas (format, labels, errorMessages, getInitials...)
   test/         setup dos testes
-docker/         arquivos de apoio do Docker (nginx.conf)
+docker/         arquivos de apoio do Docker (nginx.conf, compose.photos.yml)
+scripts/        scripts de apoio (demo-photos: fotos de demonstração)
+demo-photos/    lista e créditos das fotos de demonstração (sem imagens)
 docs/           documentação
 backend/        submodule do back-end (somente leitura)
 ```
@@ -264,7 +266,7 @@ A Home (`src/pages/HomePage.tsx`) é a tela de referência para quem for criar a
 Pontos de atenção:
 
 - A foto do hero é `src/assets/hero-tokyo.webp`.
-- `GET /api/destination-catalog/top` só lista destinos que já têm avaliação. No catálogo de demonstração ainda não há nenhuma, então a faixa mostra o estado vazio até alguém concluir uma viagem e avaliar um destino. Os destinos do catálogo de demonstração também não têm foto: o card usa o bege com o ícone.
+- `GET /api/destination-catalog/top` só lista destinos que já têm avaliação. No catálogo de demonstração ainda não há nenhuma, então a faixa mostra o estado vazio até alguém concluir uma viagem e avaliar um destino. Os dados de demonstração do back-end só trazem a foto de Londres; as demais vêm do serviço `photos` (ver **Docker e CI**). Sem foto, o card usa o bege com o ícone.
 
 ## Testes
 
@@ -274,6 +276,8 @@ Pontos de atenção:
 ## Docker e CI
 
 - **Docker:** o `docker-compose.yml` da raiz inclui o compose do back-end (submodule) e adiciona o front. `docker compose up --build` sobe Postgres, migrations, API e front, com dados de demonstração.
+- **Fotos de demonstração:** o serviço `photos` (`scripts/demo-photos/`, Node sem dependências) lê `demo-photos/manifest.json`, baixa cada foto do Wikimedia Commons só na primeira vez (volume `photo-cache`) e a envia pelas rotas oficiais de upload da API, com o acesso da conta de demonstração, que é administradora. O back-end não é alterado. Lugares cuja foto ainda abre são pulados. A API aceita 10 envios por minuto em cada rota, e o serviço respeita o `Retry-After`, então a primeira execução leva cerca de 50 minutos. O `docker/compose.photos.yml` liga a persistência do S3 emulado (volume `photo-storage`).
+  - As fotos são de domínio público, CC0, CC BY ou CC BY-SA; autoria e licença estão em `demo-photos/CREDITS.md`. O app não mostra o crédito junto da imagem, porque a API não guarda esse dado. As imagens não entram no repositório.
 - **CI** (`.github/workflows/ci.yml`), a cada push e PR para `main`, `develop` e `deploy`:
   - `CI audit`: `pnpm audit` das dependências (também roda todo dia).
   - `CI quality`: lint, formatação, tipos, testes com cobertura e build.
