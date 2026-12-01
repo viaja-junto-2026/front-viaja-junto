@@ -4,7 +4,7 @@ Resumo do produto e do repositório para quem chega no projeto, seja pessoa ou a
 
 ## O que é
 
-O **ViajaJunto** é uma aplicação web de **planejamento colaborativo de viagens**. Um grupo monta junto o roteiro (vários destinos e atividades), controla o orçamento, divide as despesas e descobre lugares bem avaliados por outras pessoas, tudo em um só ambiente.
+O **ViajaJunto** é uma aplicação web de **planejamento colaborativo de viagens**. Um grupo monta junto o roteiro (vários destinos e atividades), controla o orçamento e descobre lugares bem avaliados por outras pessoas, tudo em um só ambiente.
 
 Este repositório é o **front-end** (React + Vite + TypeScript). O back-end (T2) é outro repositório, incluído aqui como submodule em `backend/` e consumido pela API.
 
@@ -18,7 +18,7 @@ Este repositório é o **front-end** (React + Vite + TypeScript). O back-end (T2
 - **Orçamento:** definir o orçamento total e ver o resumo (total, planejado, saldo restante e consumo por categoria).
 - **Colaboração:** convidar pessoas com um código da viagem, com permissões de Editor ou Viewer, e notificações dentro do app.
 - **Avaliações e descoberta:** notas de 1 a 5 com comentário, páginas públicas de destinos e atividades com nota média e fotos, busca no catálogo com filtros e os destinos mais bem avaliados na home.
-- **Extras:** despesas divididas entre o grupo (valores em centavos) e mapa de países visitados.
+- **Extras:** avisos dentro do app, perfil em forma de passaporte e carimbos dos países visitados. As **despesas divididas** e o **mapa** de países visitados, que a API também permite, **não foram implementados** no front (ver [SCOPE.md](SCOPE.md)).
 
 A lista das telas está em [SCOPE.md](SCOPE.md).
 
@@ -45,7 +45,7 @@ Navegador ──► Front (este repo: React, nginx no Docker, porta 5173)
                  └─► S3 emulado (MiniStack), para fotos
 ```
 
-- `docker compose up --build` sobe tudo, com dados de demonstração (um usuário, 64 destinos, 930 atividades e uma viagem agendada).
+- `docker compose up --build` sobe tudo, com dados de demonstração (um usuário, 64 destinos, 930 atividades e uma viagem agendada) e as fotos do catálogo (ver [`../README.md`](../README.md)).
 - O contrato da API fica em `src/services/openapi.json`, e os tipos são gerados com `pnpm api:generate`.
 - A documentação interativa da API fica em http://localhost:3000/docs.
 
