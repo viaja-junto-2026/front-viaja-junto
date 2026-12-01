@@ -359,7 +359,7 @@ components:
 
 ## Overview
 
-O ViajaJunto é um planejador colaborativo de viagens: um grupo monta junto o roteiro (destinos e atividades), controla o orçamento, divide as despesas e descobre lugares bem avaliados. A interface é **web responsiva**, pensada para **celular e desktop** desde o início, e em **português do Brasil**.
+O ViajaJunto é um planejador colaborativo de viagens: um grupo monta junto o roteiro (destinos e atividades), controla o orçamento e descobre lugares bem avaliados. A interface é **web responsiva**, pensada para **celular e desktop** desde o início, e em **português do Brasil**.
 
 A personalidade é **calorosa, elegante e organizada**: lembra um caderno de viagem bem cuidado, não um painel corporativo. O rubi traz energia e identidade; o bordô dá profundidade e seriedade; o rosa antigo suaviza; os beges dão calor sem cansar a vista. Cada tela tem uma ação principal clara, números de dinheiro são fáceis de ler e quem é quem no grupo fica sempre visível.
 
@@ -368,11 +368,11 @@ A personalidade é **calorosa, elegante e organizada**: lembra um caderno de via
 - **Fotografia como protagonista**, em formas orgânicas no topo e em cards de foto com legenda sobre véu escuro.
 - Um **título grande em serifa**, com a segunda linha em itálico colorido.
 - **Pílulas** para botões e busca, ícones dentro de **círculos tingidos** e cards brancos que **flutuam** sobre a foto com sombra ampla.
-- Muito branco e respiro nas telas de descoberta; telas de trabalho (roteiro, orçamento, despesas, membros) usam a mesma linguagem de forma mais contida, sobre o fundo bege claro.
+- Muito branco e respiro nas telas de descoberta; telas de trabalho (roteiro, orçamento, membros) usam a mesma linguagem de forma mais contida, sobre o fundo bege claro.
 
 Das referências copiamos **composição, formas, tipografia e ritmo**. As cores são as da paleta abaixo (não o verde das referências).
 
-Densidade **média**: cards espaçados, respiro generoso entre blocos e listas compactas só onde o usuário compara itens (despesas, atividades do dia).
+Densidade **média**: cards espaçados, respiro generoso entre blocos e listas compactas só onde o usuário compara itens (categorias do orçamento, atividades do dia).
 
 Público: estudantes e jovens adultos planejando viagens em grupo, no celular e no computador. Não há senha nem cadastro: o login é só com o Google.
 
@@ -424,7 +424,7 @@ Três famílias, todas com acentos completos do português, **hospedadas no pró
 
 - **DM Serif Display** (só o título do hero, 400 normal e itálico): serifa de alto contraste, a sensação editorial. Primeira linha em Bordô, segunda linha em **itálico** Rubi (`hero-title-accent`). Nunca use em textos menores que 40 px nem fora do hero.
 - **Plus Jakarta Sans** (títulos, 700–800): geométrica e amigável, com cantos suaves que combinam com os raios arredondados.
-- **Inter** (texto, rótulos e números, 400–600): muito legível em tamanhos pequenos e com algarismos tabulares, que mantêm colunas de valores alinhadas no orçamento e nas despesas.
+- **Inter** (texto, rótulos e números, 400–600): muito legível em tamanhos pequenos e com algarismos tabulares, que mantêm colunas de valores alinhadas no orçamento.
 
 ### Estilos de texto
 
@@ -454,7 +454,7 @@ Os títulos (`h1` a `h6`) já usam `font-heading` por padrão; o corpo usa `font
 ### Regras
 
 - O hero usa `text-display-hero` no desktop e `text-display-hero-mobile` no celular, em duas linhas curtas (até ~18 caracteres cada).
-- Acima do título do hero vai o `hero-overline`: três palavras em caixa alta com pontos ("PLANEJE. DIVIDA. VIAJE."), em Bordô.
+- Acima do título do hero vai o `hero-overline`: três palavras em caixa alta com pontos ("ROTEIRO. ORÇAMENTO. COMPANHIA."), em marrom.
 - Títulos de página em `headline-lg` no desktop e `headline-md` no celular. `display` só na capa da viagem; no celular ele cai para `headline-lg`.
 - Nunca use menos de 14 px para texto e 12 px para rótulos em caixa alta.
 - Botões, abas e itens de menu em caixa normal (só a primeira letra maiúscula).
@@ -485,14 +485,14 @@ Gutter de 24 px. Toda medida segue a escala de **múltiplos de 4** (a escala pad
 | ---------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Navegação        | **Barra inferior fixa** (`bottom-nav`) com até 4 destinos: Viagens, Descobrir, Avisos, Perfil | **Barra superior** (`app-bar`, 72 px, branca e sem sombra) com marca e slogan à esquerda, navegação no centro (Minhas viagens e Descobrir) e notificações e avatar à direita |
 | Item ativo       | Ícone e rótulo em Bordô                                                                       | Texto em Bordô com um ponto Rubi embaixo (`nav-indicator`)                                                                                                                   |
-| Dentro da viagem | Abas com rolagem horizontal (Roteiro, Orçamento, Despesas, Membros)                           | As mesmas abas, todas visíveis                                                                                                                                               |
+| Dentro da viagem | Abas com rolagem horizontal (Roteiro, Orçamento, Membros)                                     | As mesmas abas, todas visíveis                                                                                                                                               |
 
 ### Composição das telas de descoberta
 
 - **Hero (home):** `hero-overline`, `hero-title` + `hero-title-accent` (ex.: "Sua viagem / _começa aqui._"), um parágrafo `body-lg` e os botões `solid` e `outline`, sobre a foto em largura total com um véu claro à esquerda (no celular, a foto vem primeiro).
-- **Busca em pílula:** no desktop, sobrepõe a base da foto em 40 px, centralizada, com 4 campos lado a lado. No celular vira um card de raio 24 px com os campos empilhados e o botão de largura total.
-- **Faixas de conteúdo:** no desktop, blocos alternados entre um card de destaque (4 colunas) e um carrossel de cards de foto (8 colunas); no celular, uma coluna só.
-- **Carrosséis:** rolam na horizontal com `scroll-snap` e mostram parte do próximo card como dica. As setas circulares só aparecem no desktop; no celular, só o gesto.
+- **Busca da home (`DestinationSearchBar`):** caixa marrom de cantos retos com destino, tipo e o botão `light`. No desktop sobrepõe a base da foto; no celular os campos ficam empilhados.
+- **Faixas de conteúdo:** pontos fortes em ícones de linha separados por filetes, destinos mais bem avaliados, experiências (`ExperienceCard`) e o banner de chamada.
+- **Listas no celular:** os cards de foto ficam em grade de dois por linha; em Minhas viagens, passam para o lado (`SwipeList`).
 
 ## Elevation & Depth
 
@@ -527,7 +527,7 @@ Fotos seguem o raio do card que as contém. A foto do hero é a exceção: usa u
 
 ## Components
 
-Os tokens do cabeçalho são a referência normativa; abaixo, o comportamento de cada grupo.
+Os tokens do cabeçalho são a referência de cores, tamanhos e formas; alguns grupos da primeira versão (como a busca em pílula e a faixa de números) não são usados na interface atual. Abaixo, o comportamento de cada grupo.
 
 - **Botões:** sempre pelos componentes `Button`, `ButtonLink`, `IconButton` e `IconButtonLink`, nunca um `<button>` solto. Todos têm cantos retos (`rounded-xs`); só o botão de notificações é redondo (`shape="round"`), do tamanho do avatar. `button-primary` (Rubi, texto branco; hover Bordô) para **uma** ação principal por tela ou card, como "Nova viagem". `button-secondary` (`rose-dusty`, texto `brown-espresso`; hover `rose-vintage`) para ações alternativas. `button-compact` (`rose-vintage`, texto tinta; hover `rose-dusty`, 36 px) para ações dentro de listas e cards. `button-danger` (`rose-dusty`, texto `brown-espresso`; hover `rose-vintage`, com ícone de lixeira) só para remover ou sair, **sempre com confirmação**: como a marca é vermelha, o perigo não pode depender só da cor. Ícone à esquerda do texto, 20 px, gap de 8 px. Desabilitado: fundo `beige-sand` com texto `gray-ink`, opacidade de 60% e cursor "não permitido" (bem diferente de um botão ativo). Carregando: mantém a cor da variante, com opacidade de 70%.
 - **Barra de rolagem:** fina (6 px), sem setas nem trilho, em `rose-vintage`. A regra é global (`src/index.css`). Os carrosséis continuam sem barra (`no-scrollbar`).
@@ -537,7 +537,7 @@ Os tokens do cabeçalho são a referência normativa; abaixo, o comportamento de
 - **Padrão das telas públicas:** o mesmo desenho da home. Topo **branco** (`PageBanner` nas listas, com título centralizado e o filete com bússola `CompassDivider`; `DetailHero` nos detalhes, com o cartão-postal e a caixa marrom de números), título em serifa marrom, blocos de cantos retos e busca e filtros na **caixa marrom** (`FilterPanel`, com os campos em `inverted`). O rodapé é só da home. O marrom não vira faixa de topo: aparece nos títulos, nas caixas de busca e filtro e no rodapé. Rubi e Bordô ficam nos destaques e botões principais.
 - **Rota de viagem (`FlightRoute`):** nas listas, o topo tem uma linha tracejada em Rosa Antigo nas laterais do título, saindo de um alfinete e chegando a um avião. É enfeite (`aria-hidden`): no celular é uma versão pequena nos cantos, ao lado do título de uma palavra; com um título maior, ela sobe para a altura da linha de apoio, que precisa ser curta. Não deve ser repetido em outros blocos da mesma tela.
 - **Login:** a foto encosta na coluna do formulário em curva (`CurvedEdge`), nunca em corte reto. O cartão é um **cartão de embarque** (`TicketCard`): sem borda escura no topo, com um picote e dois recortes separando as boas-vindas da ação.
-- **Cards:** `card` para conteúdo principal (viagem, resumo do orçamento) e `card-compact` para itens repetidos (atividade, despesa). Card clicável inteiro ganha `shadow-md` no hover e foco visível.
+- **Cards:** `card` para conteúdo principal (viagem, resumo do orçamento) e `card-compact` para itens repetidos (como uma atividade). Card clicável inteiro ganha `shadow-md` no hover e foco visível.
 - **Chips:** filtros e categorias de atividade (Passeio, Comida, Hospedagem, Transporte, Outros). `chip-selected` em Rosa Antigo com ícone de check e texto `gray-ink`.
 - **Badges de status (`TripStatusBadge`):** `badge-planning`, `badge-confirmed` e `badge-completed`, em `label-sm` caixa alta, sempre com ícone e texto ("PLANEJANDO").
 - **Painel de filtro com contagem (`StatFilter`):** para uma escolha entre poucas opções (2 a 5). Dentro da caixa marrom, partes iguais com ícone, quantidade (`numeric-lg`) e nome; a escolhida fica em `beige-light` com check. No celular vira uma grade 2 x 2 centralizada, com colunas da mesma largura, para os ícones ficarem em coluna sem sobrar espaço só de um lado (o mesmo vale para o `StatPanel`). Usado no filtro de status das viagens.
@@ -551,7 +551,7 @@ Os tokens do cabeçalho são a referência normativa; abaixo, o comportamento de
 - **Edição do roteiro:** só para criador e editor. Cada parada tem uma barra com setas de ordem e o lápis, e o botão "Adicionar atividade"; cada atividade tem só o lápis. **Excluir fica dentro da janela de edição**, sempre com confirmação. As janelas usam o `Modal`; a busca no catálogo usa `CatalogPicker` e `OptionList`, e os botões, `FormActions`. O horário é uma lista de meia em meia hora, nunca o controle nativo.
 - **Card de viagem (`TripCard`):** cartão de embarque, com o mesmo picote do login (`TicketPerforation`). Em cima, status (com "Editar" ao lado para quem criou; só o ícone no celular), nome (`font-heading`) e descrição; no canhoto, datas e o papel da pessoa. No celular é mais baixo, com descrição de uma linha. Usa `drop-shadow-ticket-rest` em repouso e `drop-shadow-ticket` no hover.
 - **Alertas:** `alert-success`, `alert-warning`, `alert-error` e `alert-info`, com ícone à esquerda e texto em `body-sm`.
-- **Abas:** navegação dentro da viagem (Roteiro, Orçamento, Despesas, Membros). A aba ativa tem texto Bordô e sublinhado de 3 px em `red-ruby`.
+- **Abas:** navegação dentro da viagem (Roteiro, Orçamento, Membros). A aba ativa tem texto Bordô e sublinhado de 3 px em `red-ruby`.
 - **Barra de progresso:** trilha `beige-sand` e preenchimento `red-ruby`. Acima de 100% do orçamento, o preenchimento fica cheio e um `alert-warning` explica quanto passou.
 - **Orçamento (`BudgetSummaryCard` e `CategoryBreakdown`):** um card com total, planejado e saldo (no celular, um valor por linha; no computador, três colunas), a barra de quanto está comprometido e a porcentagem. Saldo negativo fica em Bordô. Embaixo, um card em forma de extrato com as cinco categorias: ícone branco em quadrado Rubi (`IconTile`, cantos `rounded-xs`), nome, valor, barra em relação ao total e quantidade de atividades. O total é definido, alterado ou excluído em um `Modal`.
 - **Entrar com código (`/join` e `JoinTripDialog`):** a página é um cartão de embarque (`TicketCard`); em Minhas viagens, o mesmo formulário (`JoinTripForm`) abre em um `Modal`. O campo converte para maiúsculas e tira os espaços.
@@ -561,13 +561,9 @@ Os tokens do cabeçalho são a referência normativa; abaixo, o comportamento de
 - **Avisos (`/notifications`):** topo branco e uma lista de cartões, um por aviso, com o ícone do assunto em `IconTile`, a frase do que mudou, a viagem e a hora. Os não lidos têm borda Rubi à esquerda, texto em destaque e o selo "Novo"; os lidos ficam discretos. O sino da barra superior e o item "Avisos" do celular mostram o número de não lidos (`CountBadge`, em amarelo, até "9+"), que também vai no nome acessível.
 - **Perfil, o "passaporte" (`/profile`):** no topo branco, a página de identificação (`PassportCard`): capa marrom, as iniciais no lugar da foto 3x4, nome (com editar), e-mail e "viajante desde". Atravessando o topo, a caixa marrom com viagens, a caminho, concluídas e países visitados. Em "Meus carimbos" (`StampCollection`), um carimbo por país em um fundo **bordô**, alternando formato (redondo e quadrado de cantos largos), cor (**branco** e `rose-blush`) e inclinação; sem países, o passaporte aparece em branco. A saída da conta fica no fim, avisando que encerra a sessão em todos os aparelhos.
 - **Avatares:** iniciais em Rosa Antigo, 40 px (32 px em listas densas), empilhados com sobreposição de 4 px e borda de 2 px na cor do fundo.
-- **Hero (home):** `hero-overline`, `hero-title` + `hero-title-accent` (ex.: "Sua viagem / _começa aqui._"), um parágrafo `body-lg` e os botões `solid` e `outline`, sobre a foto em largura total com um véu claro à esquerda (no celular, a foto vem primeiro).
-- **Busca em pílula (`search-bar`):** 4 campos separados por divisórias verticais de 1 px `beige-sand`; cada campo tem um `search-field-icon` (círculo bege com ícone Rubi), um rótulo em `label-md` e o placeholder em `body-sm` cinza, e o `search-button` redondo com lupa no fim.
-- **Cards de foto (`photo-card`):** foto cobrindo o card (proporção 4:5 no desktop), legenda embaixo sobre o véu com o nome em `title-md` branco, `rating-pill` branco com estrela Rubi no canto de baixo à direita e o botão de favorito (coração) no canto de cima à direita. Em viagens do usuário, o selo de status fica no canto de cima à esquerda e o lugar da nota é ocupado pelo número de viajantes.
-- **Banner de destaque (`promo-banner`):** foto com véu Bordô da esquerda para a direita, selo em pílula no topo, título `headline-md` com a palavra-chave em `yellow-wheat` (ex.: "faltam 87 dias") e um botão branco em pílula.
-- **Faixa de números (`stats-strip`):** card branco em pílula larga com 3 números lado a lado, cada um com um `stat-icon` (círculos em `beige-sand`, `yellow-wheat` e `blue-mist`), valor em `title-md` e legenda em `body-sm`. No celular, vira uma coluna ou rolagem horizontal.
+- **Banner de chamada (`PromoBanner`):** foto com véu Bordô da esquerda para a direita, título em serifa branca, um parágrafo e um botão `light`. A base emenda no rodapé.
 - **Valores:** `stat-value` para destaques (orçamento total, saldo) e `money` para valores em listas, alinhados à direita, sempre com `tabular`.
-- **Ícones:** biblioteca **Lucide** (`lucide-react`). Tamanhos: 20 px em botões e 24 px soltos, sempre herdando a cor do texto (`currentColor`). Exemplos: `Plane` (viagem), `MapPin` (destino), `CalendarDays` (datas), `Wallet` (orçamento), `Receipt` (despesa), `Users` (membros), `Bell` (notificações), `Star` (avaliação), `Heart` (favorito). Estado ativo: cor `red-ruby` e traço um pouco mais grosso (`strokeWidth` 2,25). Estrela e coração preenchidos usam `fill="currentColor"`. Não misture outra biblioteca de ícones.
+- **Ícones:** biblioteca **Lucide** (`lucide-react`). Tamanhos: 20 px em botões e 24 px soltos, sempre herdando a cor do texto (`currentColor`). Exemplos: `Plane` (viagem), `MapPin` (destino), `CalendarDays` (datas), `Wallet` (orçamento), `Users` (membros), `Bell` (notificações), `Star` (avaliação). Estado ativo: cor `red-ruby` e traço um pouco mais grosso (`strokeWidth` 2,25). Estrelas preenchidas usam `fill="currentColor"`. Não misture outra biblioteca de ícones.
 
 ## Como usar os tokens
 

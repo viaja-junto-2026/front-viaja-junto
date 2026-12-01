@@ -20,13 +20,17 @@ Telas que o front precisa entregar, derivadas dos requisitos do back-end (`backe
 | 10  | **Colaboração**: código de convite, entrar por código, membros, trocar Editor/Viewer, remover | FR18–20, BR04       | `POST /trips/join`, `/trips/{id}/invite-code`, `/trip-members`                 |
 | 11  | **Avaliar** destino ou atividade (nota de 1 a 5 e comentário)                                 | FR22, BR05          | `POST /destination-reviews`, `POST /reviews`                                   |
 
+**Situação:** as 11 telas obrigatórias estão implementadas e integradas ao back-end real.
+
 ## Telas extras (prioridade média ou baixa)
 
-- **Notificações** (FR21): `/notifications` e contador de não lidas.
-- **Mapa de países visitados** (FR11): `GET /users/me/visited-countries`.
-- **Despesas compartilhadas**: `/trip-expenses`.
-- **Perfil do usuário**: `PATCH /users/{id}`.
-- **Buscar atividades de um destino** (Google Places): `GET /destination-catalog/{id}/activities`.
+| Extra                                               | Situação                                                                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Notificações** (FR21)                             | Feita: `/notifications` e contador de não lidas                                                          |
+| **Perfil do usuário** (`PATCH /users/{id}`)         | Feito: `/profile`, com edição do nome. A exclusão da conta não entrou                                    |
+| **Países visitados** (FR11)                         | Parcial: os países aparecem como carimbos no perfil (`GET /users/me/visited-countries`). **Não há mapa** |
+| **Despesas compartilhadas** (`/trip-expenses`)      | **Não implementada**                                                                                     |
+| **Buscar atividades de um destino** (Google Places) | **Não implementada**: o app usa o catálogo (`GET /destination-catalog/{id}/activities` não é chamada)    |
 
 ## Vale para todas as telas
 
