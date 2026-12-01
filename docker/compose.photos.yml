@@ -1,0 +1,13 @@
+# Ajuste do armazenamento de fotos emulado, somado aos arquivos do back-end pelo
+# docker-compose.yml da raiz (o submodule não é alterado). Sem isso, as fotos se perdem
+# quando o MiniStack é recriado ou reiniciado e precisam ser enviadas de novo.
+services:
+  ministack:
+    environment:
+      S3_PERSIST: '1'
+      S3_DATA_DIR: /tmp/ministack-data/s3
+    volumes:
+      - photo-storage:/tmp/ministack-data/s3
+
+volumes:
+  photo-storage:
