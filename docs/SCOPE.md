@@ -24,13 +24,13 @@ Telas que o front precisa entregar, derivadas dos requisitos do back-end (`backe
 
 ## Telas extras (prioridade média ou baixa)
 
-| Extra                                               | Situação                                                                                                 |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| **Notificações** (FR21)                             | Feita: `/notifications` e contador de não lidas                                                          |
-| **Perfil do usuário** (`PATCH /users/{id}`)         | Feito: `/profile`, com edição do nome. A exclusão da conta não entrou                                    |
-| **Países visitados** (FR11)                         | Parcial: os países aparecem como carimbos no perfil (`GET /users/me/visited-countries`). **Não há mapa** |
-| **Despesas compartilhadas** (`/trip-expenses`)      | **Não implementada**                                                                                     |
-| **Buscar atividades de um destino** (Google Places) | **Não implementada**: o app usa o catálogo (`GET /destination-catalog/{id}/activities` não é chamada)    |
+| Extra                                               | Situação                                                                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Notificações** (FR21)                             | Feita: `/notifications` e contador de não lidas                                                                                   |
+| **Perfil do usuário** (`PATCH /users/{id}`)         | Feito: `/profile`, com edição do nome. A exclusão da conta não entrou                                                             |
+| **Países visitados** (FR11)                         | Parcial: os países aparecem como carimbos no perfil (`GET /users/me/visited-countries`). **Não há mapa**                          |
+| **Despesas compartilhadas** (`/trip-expenses`)      | Feita: aba **Despesas** da viagem, com resumo de quem deve a quem. Não há como marcar uma dívida como paga (a API não tem a rota) |
+| **Buscar atividades de um destino** (Google Places) | **Não implementada**: o app usa o catálogo (`GET /destination-catalog/{id}/activities` não é chamada)                             |
 
 ## Vale para todas as telas
 

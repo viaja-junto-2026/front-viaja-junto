@@ -4,6 +4,8 @@
  * não "voltar" por causa do fuso horário do navegador.
  */
 
+import { fromMinorUnits } from './money'
+
 const LOCALE = 'pt-BR'
 const MS_PER_DAY = 86_400_000
 /** Texto mostrado no lugar de uma data inválida ou ausente (a tela não quebra). */
@@ -22,6 +24,14 @@ export function formatCurrency(value: number, currency = 'BRL'): string {
 /** Valor em centavos, como as despesas da API (`125000` vira `R$ 1.250,00`). */
 export function formatCurrencyFromCents(cents: number, currency = 'BRL'): string {
   return formatCurrency(cents / 100, currency)
+}
+
+/**
+ * Valor na menor unidade da moeda, como as despesas da API: `125000` em reais vira
+ * `R$ 1.250,00`, e `1250` em ienes vira `¥1.250`.
+ */
+export function formatCurrencyFromMinor(minor: number, currency = 'BRL'): string {
+  return formatCurrency(fromMinorUnits(minor, currency), currency)
 }
 
 /** Porcentagem inteira como no DESIGN.md: `62 %`, sem quebrar a linha no meio. */

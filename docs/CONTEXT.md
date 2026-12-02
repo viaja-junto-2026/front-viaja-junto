@@ -4,7 +4,7 @@ Resumo do produto e do repositório para quem chega no projeto, seja pessoa ou a
 
 ## O que é
 
-O **ViajaJunto** é uma aplicação web de **planejamento colaborativo de viagens**. Um grupo monta junto o roteiro (vários destinos e atividades), controla o orçamento e descobre lugares bem avaliados por outras pessoas, tudo em um só ambiente.
+O **ViajaJunto** é uma aplicação web de **planejamento colaborativo de viagens**. Um grupo monta junto o roteiro (vários destinos e atividades), controla o orçamento, divide as despesas e descobre lugares bem avaliados por outras pessoas, tudo em um só ambiente.
 
 Este repositório é o **front-end** (React + Vite + TypeScript). O back-end (T2) é outro repositório, incluído aqui como submodule em `backend/` e consumido pela API.
 
@@ -16,9 +16,10 @@ Este repositório é o **front-end** (React + Vite + TypeScript). O back-end (T2
 - **Destinos:** adicionar vários destinos a uma viagem, em uma ordem de visita, escolhidos de um catálogo (foto, nome, localização, descrição e categoria).
 - **Atividades:** adicionar atividades em cada destino (data, duração estimada, custo esperado e status), listadas em ordem cronológica.
 - **Orçamento:** definir o orçamento total e ver o resumo (total, planejado, saldo restante e consumo por categoria).
+- **Despesas:** registrar o que cada pessoa pagou (em qualquer moeda, com a taxa de câmbio), dividir em partes iguais, por valores combinados ou por pesos, e ver quem deve a quem. Os valores ficam na menor unidade da moeda (centavos).
 - **Colaboração:** convidar pessoas com um código da viagem, com permissões de Editor ou Viewer, e notificações dentro do app.
 - **Avaliações e descoberta:** notas de 1 a 5 com comentário, páginas públicas de destinos e atividades com nota média e fotos, busca no catálogo com filtros e os destinos mais bem avaliados na home.
-- **Extras:** avisos dentro do app, perfil em forma de passaporte e carimbos dos países visitados. As **despesas divididas** e o **mapa** de países visitados, que a API também permite, **não foram implementados** no front (ver [SCOPE.md](SCOPE.md)).
+- **Extras:** avisos dentro do app, perfil em forma de passaporte e carimbos dos países visitados. O **mapa** de países visitados, que a API também permite, **não foi implementado** no front (ver [SCOPE.md](SCOPE.md)).
 
 A lista das telas está em [SCOPE.md](SCOPE.md).
 

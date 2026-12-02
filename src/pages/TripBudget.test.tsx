@@ -127,6 +127,28 @@ describe('budget summary', () => {
     ])
   })
 
+  it('shows what was really spent only when there are expenses', async () => {
+    renderTab()
+    const card = await summary()
+
+    expect(within(card).queryByRole('list', { name: 'Gasto da viagem' })).not.toBeInTheDocument()
+    expect(textOf(card)).not.toContain('Gasto')
+  })
+
+  it('shows the spending and the balance after it, in red when overspent', async () => {
+    vi.mocked(getBudgetSummary).mockResolvedValue(
+      makeBudgetSummary({ spent: 18000, remainingAfterSpent: -1000 }),
+    )
+    renderTab()
+    const spending = within(await summary()).getByLabelText('Gasto da viagem')
+
+    expect(textOf(spending)).toContain('GastoR$ 18.000,00')
+    expect(textOf(spending)).toContain('Saldo após os gastos-R$ 1.000,00')
+    const [spent, balance] = spending.querySelectorAll('dd')
+    expect(balance).toHaveClass('text-red-burgundy')
+    expect(spent).not.toHaveClass('text-red-burgundy')
+  })
+
   it('warns how much went over and fills the bar', async () => {
     vi.mocked(getBudgetSummary).mockResolvedValue(
       makeBudgetSummary({ totalValue: 10500, remaining: -31, overBudget: true }),
