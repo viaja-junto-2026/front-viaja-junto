@@ -103,6 +103,16 @@ Todo acesso ao back-end fica em `src/services/`. Ela é gerada a partir do contr
 
 Para atualizar o contrato, se o back-end mudar: gerar um novo `openapi.json`, copiar para `src/services/` e rodar `pnpm api:generate`.
 
+## App instalável (PWA)
+
+O app tem um **manifesto** (`public/manifest.webmanifest`), então o navegador oferece instalá-lo na tela inicial, e ele abre em tela cheia, sem a barra do navegador.
+
+- **Manifesto:** `id`, nome, descrição em pt-BR, `start_url` e `scope` em `/`, `display: standalone` e as cores da marca (`theme_color` em bordô e fundo branco). A cor de `theme_color` é a mesma da tag `<meta name="theme-color">` do `index.html`, que pinta a barra do celular.
+- **Ícones** (`public/icons/`), feitos a partir de `src/assets/logo-vj.png`, com fundo branco: `icon-192.png` e `icon-512.png`, `icon-maskable-512.png` (logo menor, para o sistema recortar as bordas sem cortar o desenho) e `apple-touch-icon.png` (iOS).
+- **Sem service worker, de propósito:** ele guardaria arquivos no aparelho, e uma versão antiga do app poderia continuar aparecendo depois de uma atualização. O app instala, mas **não funciona offline**.
+- **Só em endereço seguro:** o navegador oferece instalar em `https` ou em `localhost`. Abrir pelo IP do computador (`http://192.168...`) não mostra a opção.
+- **Como conferir:** no Chrome, F12, aba **Application**, item **Manifest**: mostra os dados, os ícones e se o app pode ser instalado. O teste `src/config/manifest.test.ts` confere o manifesto, os ícones e a ligação com o `index.html`.
+
 ## Design tokens e estilos
 
 Cores, fontes, estilos de texto, raios, sombras e breakpoints ficam somente em `src/styles/tokens.css` (bloco `@theme`). As escalas padrão do Tailwind estão desativadas, então só existe o que foi definido ali. O ESLint bloqueia valores arbitrários (`w-[137px]`, `bg-[#fff]`) e cores hexadecimais soltas. As escolhas visuais (paleta, tipografia, layout responsivo e componentes) estão documentadas em [DESIGN.md](DESIGN.md).
