@@ -21,6 +21,7 @@ import { getErrorMessage } from '../utils/errorMessages'
 import { formatDateRange, nightsBetween } from '../utils/format'
 import { memberRoleLabels } from '../utils/labels'
 import { BudgetTab } from './trip/BudgetTab'
+import { ExpensesTab } from './trip/ExpensesTab'
 import { ItineraryTab } from './trip/ItineraryTab'
 import { MembersTab } from './trip/MembersTab'
 
@@ -89,6 +90,11 @@ function TripContent({ trip }: { trip: Trip }) {
               id: 'budget',
               label: 'Orçamento',
               content: <BudgetTab trip={trip} />,
+            },
+            {
+              id: 'expenses',
+              label: 'Despesas',
+              content: <ExpensesTab trip={trip} />,
             },
             {
               id: 'members',

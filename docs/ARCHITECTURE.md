@@ -79,6 +79,7 @@ O login é só com Google (ver `docs/SCOPE.md`). Esta base cuida da sessão; as 
 - **Coerência do roteiro (`utils/schedule.ts`):** o back-end só confere se as datas cabem na viagem e se o início da atividade cai na estadia. O app **bloqueia** o mesmo lugar no mesmo dia e horário, o mesmo destino com as mesmas datas e mudanças de datas (do destino ou da viagem) que deixariam itens de fora, porque depois disso a API recusa qualquer edição neles. Ele **avisa**, sem bloquear, sobre choque de horário (a hospedagem não conta), atividade que termina depois da saída e destinos com datas cruzadas, e **marca** no roteiro o que já está incoerente. Como o `backend/` é somente leitura, essas regras valem só no app: chamadas diretas à API ou duas pessoas salvando ao mesmo tempo não são barradas.
 - **Orçamento (`services/budgets.ts` e `useBudget`):** os valores vêm prontos de `GET /trips/{id}/budget/summary`. Como o resumo não traz o id do orçamento e `GET /budgets` não filtra por viagem, o id é procurado nas páginas da lista só na hora de salvar ou excluir. Mudanças no roteiro e na viagem pedem o resumo de novo (`hooks/budgetKeys.ts`). A API aceita totais de qualquer tamanho, então o formulário limita a 999.999.999,99.
 - **Valores digitados (`utils/money.ts`):** aceitam o jeito brasileiro (`17.000` e `1.250,50`) e o ponto como decimal (`99.9`).
+- **Despesas (`services/expenses.ts`, `useExpenses` e `utils/expenses.ts`):** a API guarda cada valor na **menor unidade da moeda** (R$ 90,00 é `9000`; no iene, 1.250 já são 1.250 ienes). `money.ts` converte (`parseMinorUnits`, `toMinorUnits`), usando as casas da moeda (`minorDigits`), e `formatCurrencyFromMinor` mostra. O formulário (`ExpenseDialog`) guarda tudo como texto, e `checkExpenseForm` confere e monta o pedido: valor, taxa de câmbio **só** para moeda diferente da viagem (a API recusa taxa na moeda da viagem) e a divisão só com as pessoas escolhidas. A **data** da despesa precisa ser um dia da viagem: o calendário bloqueia os outros dias, a data começa em hoje (ou no dia da viagem mais perto de hoje) e o formulário recusa uma data de fora, inclusive numa despesa que se edita. A API não confere isso; vale só no app. Nos valores combinados, a soma precisa fechar o total, e o formulário diz quanto falta ou passou. Quem divide e quem pagou vêm de `useTripMembers`; quem já saiu da viagem aparece como "Ex-participante" na despesa que se edita, para a API explicar o que está errado. Registrar, alterar ou excluir refaz a lista, o resumo e o orçamento, que passou a mostrar o gasto (`spent`). Quem deve a quem vem pronto de `GET /trips/{id}/expenses/summary`; o valor "cerca de R$ ..." de uma despesa em outra moeda é uma aproximação feita no app. A API não deixa apagar a descrição nem a data de uma despesa (um campo vazio mantém o valor antigo), e não há rota para dar baixa em uma dívida.
 - **Colaboração:** `GET /trip-members` traz só o `userId` e não inclui quem criou a viagem. O `useTripMembers` coloca o criador primeiro (a partir de `trip.createdBy`) e busca cada nome em `GET /users/{id}`, com cache. Por isso não foi preciso mudar o back-end. Essa rota também devolve o e-mail: o `getUserName` fica só com o nome. A API recusa o código com espaços ou minúsculas, então o app o normaliza antes de enviar (`utils/inviteCode.ts`).
 - **Avaliações (`services/ownReviews.ts` e `useOwnReview`):** destino e atividade usam rotas diferentes com o mesmo formato, escolhidas pelo `ReviewTarget`. A API não tem "minha avaliação" nem filtro por autor, então a do usuário é procurada nas páginas da lista pelo `userId`. Depois de publicar, editar ou excluir, são buscados de novo a página do item, os catálogos, os destaques da home e o cache do roteiro. Quem decide o 403 (destino sem viagem concluída) e o 409 (avaliação repetida) é a API; o app só explica. O app nunca envia a nota vazia, que faz a API responder 500.
 - **Avisos (`services/notifications.ts` e `useNotifications`):** a API avisa as pessoas da viagem sobre mudanças feitas por outra; quem fez não recebe. Não há envio na hora, então o contador é conferido ao trocar de página, ao voltar para a janela e a cada minuto, e a lista ao abrir e a cada minuto. O aviso traz o tipo, o nome de quem fez e o da viagem, mas não o do destino ou da atividade: as frases ficam em `utils/notifications.ts`. Quem foi removido não recebe o link da viagem, nem no aviso da remoção nem nos anteriores da mesma página. A hora do aviso usa o fuso de quem vê (`formatDateTime`).
@@ -146,6 +147,8 @@ Os componentes base do design system ficam em `src/components/ui/`. Cada tela mo
 | `DestinationShowcaseCard`, `FlushCard`                                                                        | Card de destino (home e catálogo) e card sem respiro interno, para itens com foto                                                                  |
 | `ActivityCard`, `ExperienceCard`, `RatingStars`                                                               | Cards de atividade (catálogo e home) e nota em estrelas                                                                                            |
 | `BudgetSummaryCard`, `CategoryBreakdown`, `BudgetDialog`                                                      | Aba de orçamento: resumo, consumo por categoria e janela do total                                                                                  |
+| `ExpenseSummaryCard`, `ExpenseRow`, `ExpenseDialog`                                                           | Aba de despesas: quem deve a quem, cada despesa e a janela de registro e edição                                                                    |
+| `Checkbox`                                                                                                    | Caixa de seleção com rótulo e área de toque de 44 px                                                                                               |
 | `InviteCodeCard`, `MemberRow`, `JoinTripForm`, `JoinTripDialog`                                               | Colaboração: código de convite, lista de membros e entrada por código                                                                              |
 | `ReviewComposer`, `ReviewForm`, `RatingInput`, `OwnReviewCard`, `ReviewList`, `SignInToReview`, `ReviewsLink` | Avaliar, editar, excluir e ler avaliações                                                                                                          |
 | `NotificationItem`, `CountBadge`                                                                              | Aviso da lista e contador de não lidos                                                                                                             |
@@ -224,15 +227,16 @@ Valores e mensagens padronizados, para todas as telas mostrarem a mesma coisa. N
 
 **Formatação** (`src/utils/format.ts`, seguindo o `DESIGN.md`):
 
-| Função                            | Exemplo                                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `formatCurrency(1250)`            | `R$ 1.250,00` (orçamento e custo de atividade vêm em valor decimal)                                           |
-| `formatCurrencyFromCents(125000)` | `R$ 1.250,00` (**despesas** vêm em centavos)                                                                  |
-| `formatDate('2027-03-12')`        | `12 mar. 2027`                                                                                                |
-| `formatDateRange(início, fim)`    | `12 de mar. – 2 de abr. de 2027` (mesmo mês: `12 – 20 de mar. de 2027`; anos diferentes mostram os dois anos) |
-| `formatPercent(62)`               | `62 %`                                                                                                        |
-| `nightsBetween(início, fim)`      | número de noites (nunca negativo)                                                                             |
-| `daysUntil(data)`                 | dias até a data (`0` é hoje, negativo é passado)                                                              |
+| Função                                 | Exemplo                                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `formatCurrency(1250)`                 | `R$ 1.250,00` (orçamento e custo de atividade vêm em valor decimal)                                           |
+| `formatCurrencyFromCents(125000)`      | `R$ 1.250,00` (**despesas** vêm em centavos)                                                                  |
+| `formatCurrencyFromMinor(9000, moeda)` | `R$ 90,00` (usa as casas da moeda: 1250 ienes são `JP¥ 1.250`)                                                |
+| `formatDate('2027-03-12')`             | `12 mar. 2027`                                                                                                |
+| `formatDateRange(início, fim)`         | `12 de mar. – 2 de abr. de 2027` (mesmo mês: `12 – 20 de mar. de 2027`; anos diferentes mostram os dois anos) |
+| `formatPercent(62)`                    | `62 %`                                                                                                        |
+| `nightsBetween(início, fim)`           | número de noites (nunca negativo)                                                                             |
+| `daysUntil(data)`                      | dias até a data (`0` é hoje, negativo é passado)                                                              |
 
 As datas da API são dias de calendário e são tratadas em UTC, para o dia não mudar com o fuso do navegador. Uma data inválida vira `—`. Mostre valores com `numeric-*` e a classe `tabular`.
 
@@ -277,7 +281,7 @@ Pontos de atenção:
 
 O back-end não foi alterado: o submodule é o do repositório original.
 
-- **Despesas divididas:** não há tela, embora a API tenha as rotas (`/trip-expenses`). O texto da home ainda cita esse recurso.
+- **Marcar dívida como paga:** o app mostra quem deve a quem, mas não dá baixa, porque a API não tem a rota.
 - **Países visitados (FR11):** aparecem como carimbos no perfil, sem mapa.
 - **Conta e foto de perfil:** não há exclusão de conta, e a API não guarda foto.
 - **Busca no Google Places:** não é usada; as atividades vêm do catálogo.
@@ -321,5 +325,6 @@ O back-end não foi alterado: o submodule é o do repositório original.
 | 2026-11-27 | Botões e campos só em `components/ui`, com lint  | Interface consistente, sem controle montado à mão na página                                |
 | 2026-11-27 | Calendário e lista suspensa próprios             | Mesmo visual em todos os navegadores, sem biblioteca extra                                 |
 | 2026-11-27 | Regras de coerência do roteiro no app            | O back-end é somente leitura e não barra itens repetidos ou fora das datas                 |
+| 2026-12-01 | Despesas na menor unidade da moeda               | É como a API guarda; evita erro de arredondamento e funciona para moedas sem centavos      |
 | 2026-11-29 | Sem a página "Avaliações" no menu                | Não é pedida pelos requisitos; avaliar fica na página do destino ou da atividade           |
 | 2026-11-30 | Fotos de demonstração por um serviço do Docker   | Demo com fotos sem alterar o back-end nem guardar imagens no repositório                   |

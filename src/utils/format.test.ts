@@ -3,6 +3,7 @@ import {
   daysUntil,
   formatCurrency,
   formatCurrencyFromCents,
+  formatCurrencyFromMinor,
   formatDate,
   formatDateRange,
   formatRating,
@@ -33,6 +34,15 @@ describe('formatCurrencyFromCents', () => {
 
   it('uses the given currency', () => {
     expect(formatCurrencyFromCents(1999, 'USD')).toBe(`US$${nbsp}19,99`)
+  })
+})
+
+describe('formatCurrencyFromMinor', () => {
+  it('uses the decimals of each currency', () => {
+    expect(formatCurrencyFromMinor(125000)).toBe(`R$${nbsp}1.250,00`)
+    expect(formatCurrencyFromMinor(1999, 'USD')).toBe(`US$${nbsp}19,99`)
+    // O iene não tem centavos: 1250 já são 1.250 ienes.
+    expect(formatCurrencyFromMinor(1250, 'JPY')).toBe(`JP¥${nbsp}1.250`)
   })
 })
 

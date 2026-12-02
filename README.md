@@ -7,6 +7,7 @@ Front-end do projeto Viaja Junto, feito com **React + Vite + TypeScript**.
 - Navegar pelos catálogos de destinos e atividades, com busca, filtros e avaliações, mesmo sem login.
 - Criar, editar e excluir viagens e montar o roteiro em grupo, com destinos em ordem e atividades por dia.
 - Definir o orçamento e acompanhar o planejado, o saldo e o consumo por categoria.
+- Registrar as despesas do grupo, dividir entre as pessoas e ver quem deve a quem.
 - Convidar pessoas por código, com permissões de edição ou só leitura, e receber avisos das mudanças.
 - Avaliar destinos e atividades e ver o perfil, com os carimbos dos países visitados.
 

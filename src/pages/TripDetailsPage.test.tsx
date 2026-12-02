@@ -144,7 +144,7 @@ describe('TripDetailsPage', () => {
     expect(screen.queryByText('Duração:')).not.toBeInTheDocument()
   })
 
-  it('has the three tabs, each one with its content', async () => {
+  it('has the four tabs, each one with its content', async () => {
     vi.mocked(getBudgetSummary).mockResolvedValue(makeBudgetSummary())
     vi.mocked(listTripMembers).mockResolvedValue([])
     vi.mocked(getUserName).mockResolvedValue('Ana Souza')
@@ -154,6 +154,7 @@ describe('TripDetailsPage', () => {
     expect(tabs.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Roteiro',
       'Orçamento',
+      'Despesas',
       'Membros',
     ])
 

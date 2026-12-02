@@ -121,6 +121,7 @@ describe('JoinTripDialog on my trips', () => {
     await enter()
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/trips/abc'))
-    expect(document.body.style.overflow).toBe('')
+    // A janela fecha quando a página muda, um instante depois: a rolagem volta junto.
+    await waitFor(() => expect(document.body.style.overflow).toBe(''))
   })
 })

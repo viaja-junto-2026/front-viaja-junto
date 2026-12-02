@@ -31,7 +31,8 @@ function describeUsage({ planned, totalValue, overBudget }: BudgetSummaryCardPro
 
 /** Total, planejado e saldo da viagem, com a barra de quanto já foi comprometido. */
 export function BudgetSummaryCard({ summary, onEdit }: BudgetSummaryCardProps) {
-  const { currency, totalValue, planned, overBudget, unpricedActivities } = summary
+  const { currency, totalValue, planned, spent, overBudget, unpricedActivities } = summary
+  const remainingAfterSpent = summary.remainingAfterSpent ?? totalValue - spent
   const remaining = summary.remaining ?? totalValue - planned
   const money = (value: number) => formatCurrency(value, currency)
   const values = [
@@ -71,6 +72,35 @@ export function BudgetSummaryCard({ summary, onEdit }: BudgetSummaryCardProps) {
           </div>
         ))}
       </dl>
+
+      {/* O que já foi pago de verdade, das despesas registradas: só aparece havendo alguma. */}
+      {spent > 0 && (
+        <dl
+          aria-label="Gasto da viagem"
+          className="flex flex-col divide-y divide-beige-sand border-t border-beige-sand lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0"
+        >
+          {[
+            { label: 'Gasto', value: spent, negative: false },
+            {
+              label: 'Saldo após os gastos',
+              value: remainingAfterSpent,
+              negative: remainingAfterSpent < 0,
+            },
+          ].map(({ label, value, negative }) => (
+            <div
+              key={label}
+              className="flex flex-wrap items-baseline justify-between gap-x-3 py-3 lg:flex-col lg:justify-start lg:gap-1 lg:px-6 lg:py-4 lg:first:pl-0"
+            >
+              <dt className="text-label-md text-gray-dim">{label}</dt>
+              <dd
+                className={`tabular text-numeric-lg ${negative ? 'text-red-burgundy' : 'text-brown-espresso'}`}
+              >
+                {money(value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div className="flex flex-col gap-2">
         <ProgressBar
