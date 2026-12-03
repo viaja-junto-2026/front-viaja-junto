@@ -1,5 +1,8 @@
 import type { FieldErrors } from '../../hooks/useFormFields'
 import type { TripActivity, TripActivityInput } from '../../services/itinerary'
+import { addDays } from '../../utils/calendar'
+import { nightsBetween } from '../../utils/format'
+import { lodgingNights } from '../../utils/itinerary'
 import { amountToText, parseAmount } from '../../utils/money'
 import { describePeriod, isOutside, type Period } from './stopFormValues'
 
@@ -14,6 +17,9 @@ export type ActivityField = (typeof ACTIVITY_FIELDS)[number]
 
 /** O maior valor que a API aceita para a duração: uma semana. */
 const MAX_MINUTES = 7 * 24 * 60
+const DAY_MINUTES = 24 * 60
+/** A hospedagem guarda as noites como duração, então o limite de uma semana vale para ela. */
+export const MAX_NIGHTS = MAX_MINUTES / DAY_MINUTES
 
 /** Os campos como a pessoa preenche; a API recebe o `TripActivityInput`. */
 export type ActivityValues = {
@@ -22,14 +28,19 @@ export type ActivityValues = {
   time: string
   hours: string
   minutes: string
+  /** Dia da saída; só a hospedagem usa. */
+  checkout: string | null
   expectedCost: string
   status: TripActivity['status']
 }
 
 export function toActivityValues(activity?: TripActivity): ActivityValues {
   const duration = activity?.durationMinutes ?? null
+  const day = activity?.dateTime?.slice(0, 10) ?? null
+  const nights = lodgingNights(duration)
   return {
-    dateTime: activity?.dateTime?.slice(0, 10) ?? null,
+    dateTime: day,
+    checkout: day && nights ? addDays(day, nights) : null,
     time: activity?.dateTime?.slice(11, 16) ?? '',
     hours: duration === null ? '' : String(Math.floor(duration / 60)),
     minutes: duration === null ? '' : String(duration % 60),
@@ -43,7 +54,23 @@ function totalMinutes({ hours, minutes }: ActivityValues): number | null {
   return Number(hours || 0) * 60 + Number(minutes || 0)
 }
 
-export function validateActivity(values: ActivityValues, stay: Period): FieldErrors<ActivityField> {
+/** O que há de errado com a saída de uma hospedagem; sem saída, nada. */
+function checkoutProblem({ dateTime, checkout }: ActivityValues, stay: Period): string | undefined {
+  if (!checkout) return undefined
+  if (!dateTime) return 'Escolha o dia da entrada.'
+  if (checkout <= dateTime) return 'A saída precisa ser depois da entrada.'
+  if (isOutside(checkout, stay)) return `Escolha um dia da estadia, ${describePeriod(stay)}.`
+  if (nightsBetween(dateTime, checkout) > MAX_NIGHTS) {
+    return `São no máximo ${MAX_NIGHTS} noites por registro. Para mais, adicione outra hospedagem.`
+  }
+  return undefined
+}
+
+export function validateActivity(
+  values: ActivityValues,
+  stay: Period,
+  isLodging = false,
+): FieldErrors<ActivityField> {
   const errors: FieldErrors<ActivityField> = {}
 
   if (values.dateTime && isOutside(values.dateTime, stay)) {
@@ -54,7 +81,9 @@ export function validateActivity(values: ActivityValues, stay: Period): FieldErr
 
   const onlyDigits = /^\d*$/
   const duration = totalMinutes(values)
-  if (!onlyDigits.test(values.hours.trim()) || !onlyDigits.test(values.minutes.trim())) {
+  if (isLodging) {
+    errors.durationMinutes = checkoutProblem(values, stay)
+  } else if (!onlyDigits.test(values.hours.trim()) || !onlyDigits.test(values.minutes.trim())) {
     errors.durationMinutes = 'Use só números na duração.'
   } else if (duration !== null && (duration < 1 || duration > MAX_MINUTES)) {
     errors.durationMinutes = 'A duração vai de 1 minuto a 168 horas (uma semana).'
@@ -68,10 +97,15 @@ export function validateActivity(values: ActivityValues, stay: Period): FieldErr
 }
 
 /** Converte o formulário para o que a API recebe. A hora é guardada como UTC. */
-export function toActivityInput(values: ActivityValues): TripActivityInput {
+export function toActivityInput(values: ActivityValues, isLodging = false): TripActivityInput {
   return {
     dateTime: values.dateTime && values.time ? `${values.dateTime}T${values.time}:00.000Z` : null,
-    durationMinutes: totalMinutes(values),
+    // Na hospedagem, a duração são as noites entre a entrada e a saída.
+    durationMinutes: !isLodging
+      ? totalMinutes(values)
+      : values.dateTime && values.checkout && values.checkout > values.dateTime
+        ? nightsBetween(values.dateTime, values.checkout) * DAY_MINUTES
+        : null,
     expectedCost: values.expectedCost.trim() ? parseAmount(values.expectedCost) : null,
     status: values.status,
   }
