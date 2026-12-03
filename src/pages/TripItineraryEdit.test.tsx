@@ -367,6 +367,52 @@ describe('activities', () => {
   })
 })
 
+describe('lodging', () => {
+  const hotel = makeActivity({ id: 'hotel', name: 'Hotel Vista', type: 'LODGING' })
+
+  it('asks for check-in and check-out and saves the nights as duration', async () => {
+    vi.mocked(listActivities).mockResolvedValue(makePaginatedActivities([hotel]))
+    vi.mocked(createTripActivity).mockResolvedValue(makeTripActivity())
+    renderPage()
+    await ready()
+    await click(button('Adicionar atividade em Paris'))
+    const modal = dialog('Adicionar atividade em Paris')
+    await click(await within(modal).findByRole('button', { name: /Hotel Vista/ }))
+
+    expect(within(modal).queryByLabelText('Duração: horas')).not.toBeInTheDocument()
+    expect(modal).toHaveTextContent('Por pessoa, pela estadia toda.')
+    await pickDay(modal, 'Entrada', '16 de janeiro de 2027')
+    await pickDay(modal, 'Saída', '19 de janeiro de 2027')
+    await pickOption(modal, 'Horário de entrada', '14:00')
+    await click(within(modal).getByRole('button', { name: 'Adicionar' }))
+
+    await closed()
+    expect(createTripActivity).toHaveBeenCalledWith(
+      expect.objectContaining({
+        activityCatalogId: 'hotel',
+        dateTime: '2027-01-16T14:00:00.000Z',
+        durationMinutes: 3 * 24 * 60,
+      }),
+    )
+  })
+
+  it('shows the nights in the route and brings the check-out back when editing', async () => {
+    vi.mocked(getActivity).mockResolvedValue({ ...hotel, id: 'louvre' } as never)
+    vi.mocked(listTripActivities).mockImplementation(async (id) =>
+      id === 's1' ? [makeTripActivity({ durationMinutes: 2 * 24 * 60 })] : [],
+    )
+    renderPage()
+    await ready()
+
+    expect(await screen.findByText(/2 noites, saída em 18 jan\. 2027/)).toBeInTheDocument()
+    await click(button('Editar atividade Hotel Vista'))
+
+    expect(
+      within(dialog('Editar Hotel Vista')).getByRole('combobox', { name: 'Saída' }),
+    ).toHaveTextContent('18 jan. 2027')
+  })
+})
+
 describe('itinerary consistency', () => {
   /** Abre a janela de nova atividade em Paris já com um lugar, um dia e um horário. */
   async function fillActivity(place: RegExp, time: string) {

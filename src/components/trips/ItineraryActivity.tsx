@@ -2,7 +2,9 @@ import { Hourglass, Pencil, TriangleAlert, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import type { PlannedActivity } from '../../hooks/useTripRoute'
 import { paths } from '../../routes/paths'
-import { formatCurrency, formatDuration, formatTime } from '../../utils/format'
+import { addDays } from '../../utils/calendar'
+import { formatCurrency, formatDate, formatDuration, formatTime } from '../../utils/format'
+import { lodgingNights } from '../../utils/itinerary'
 import { activityTypeLabels } from '../../utils/labels'
 import { focusRing } from '../ui/focus'
 import { IconButton } from '../ui/IconButton'
@@ -24,6 +26,8 @@ type ItineraryActivityProps = {
  */
 export function ItineraryActivity({ activity, currency, onEdit, notice }: ItineraryActivityProps) {
   const { catalog, dateTime, durationMinutes, expectedCost, status } = activity
+  const isLodging = catalog?.type === 'LODGING'
+  const nights = isLodging && dateTime ? lodgingNights(durationMinutes) : 0
 
   return (
     <li className="relative flex gap-3 border-t border-beige-sand py-3 sm:gap-4">
@@ -59,7 +63,9 @@ export function ItineraryActivity({ activity, currency, onEdit, notice }: Itiner
             <span className="flex items-center gap-1">
               <Hourglass aria-hidden="true" size={14} className="text-red-ruby" />
               <span className="sr-only">Duração:</span>
-              {formatDuration(durationMinutes)}
+              {nights > 0
+                ? `${nights === 1 ? '1 noite' : `${nights} noites`}, saída em ${formatDate(addDays(dateTime!.slice(0, 10), nights))}`
+                : formatDuration(durationMinutes)}
             </span>
           )}
           {expectedCost !== null && (

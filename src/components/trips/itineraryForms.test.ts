@@ -83,3 +83,33 @@ describe('activity form values', () => {
     expect(timeOptions('10:15').map((option) => option.value)).toContain('10:15')
   })
 })
+
+describe('lodging check-in and check-out', () => {
+  const stay = { start: '2027-01-15', end: '2027-01-28' }
+  const values = (checkout: string | null, dateTime: string | null = '2027-01-16') => ({
+    ...toActivityValues(),
+    dateTime,
+    time: dateTime ? '14:00' : '',
+    checkout,
+  })
+  const problem = (checkout: string | null, dateTime?: string | null) =>
+    validateActivity(values(checkout, dateTime), stay, true).durationMinutes
+
+  it('accepts up to seven nights inside the stay, or no check-out at all', () => {
+    expect(problem(null)).toBeUndefined()
+    expect(problem('2027-01-17')).toBeUndefined()
+    expect(problem('2027-01-23')).toBeUndefined()
+  })
+
+  it('explains an impossible check-out', () => {
+    expect(problem('2027-01-17', null)).toBe('Escolha o dia da entrada.')
+    expect(problem('2027-01-16')).toBe('A saída precisa ser depois da entrada.')
+    expect(problem('2027-01-30', '2027-01-27')).toContain('Escolha um dia da estadia')
+    expect(problem('2027-01-24')).toContain('São no máximo 7 noites')
+  })
+
+  it('turns the nights into the duration the API stores', () => {
+    expect(toActivityInput(values('2027-01-19'), true).durationMinutes).toBe(4320)
+    expect(toActivityInput(values(null), true).durationMinutes).toBeNull()
+  })
+})

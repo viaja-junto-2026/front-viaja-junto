@@ -9,6 +9,11 @@ export function sortStops(stops: TripDestination[]): TripDestination[] {
   )
 }
 
+/** Quantas noites a duração de uma hospedagem representa; `0` se não chega a uma. */
+export function lodgingNights(durationMinutes: number | null | undefined): number {
+  return durationMinutes ? Math.round(durationMinutes / (24 * 60)) : 0
+}
+
 export type ActivityDay<TActivity> = {
   /** Dia `AAAA-MM-DD`, ou `null` para as atividades sem data. */
   day: string | null
