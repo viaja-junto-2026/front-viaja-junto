@@ -84,6 +84,28 @@ function ActivityForm({
   const limit = values.dateTime ? addDays(values.dateTime, MAX_NIGHTS) : undefined
   const lastCheckout = limit && (!stay.end || limit < stay.end) ? limit : stay.end
 
+  // Rótulo curto: em duas linhas, ele empurraria o campo para baixo do vizinho.
+  const costField = (
+    <Input
+      label={`Custo esperado (${currency})`}
+      helperText={isLodging ? 'Por pessoa, pela estadia toda.' : 'Por pessoa.'}
+      inputMode="decimal"
+      placeholder="Ex.: 150,00"
+      value={values.expectedCost}
+      error={errorOf('expectedCost')}
+      onChange={(event) => change('expectedCost', event.target.value)}
+    />
+  )
+  const statusField = (
+    <Select
+      label="Status"
+      options={statusOptions}
+      value={values.status}
+      error={errorOf('status')}
+      onChange={(value) => change('status', value as ActivityStatus)}
+    />
+  )
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const errors = validateActivity(values, stay, isLodging)
@@ -149,22 +171,18 @@ function ActivityForm({
             />
           </>
         )}
-        <Input
-          label={`Custo esperado por pessoa (${currency})`}
-          helperText={isLodging ? 'Pela estadia toda.' : undefined}
-          inputMode="decimal"
-          placeholder="Ex.: 150,00"
-          value={values.expectedCost}
-          error={errorOf('expectedCost')}
-          onChange={(event) => change('expectedCost', event.target.value)}
-        />
-        <Select
-          label="Status"
-          options={statusOptions}
-          value={values.status}
-          error={errorOf('status')}
-          onChange={(value) => change('status', value as ActivityStatus)}
-        />
+        {/* A hospedagem tem um campo a menos: o status fica ao lado da hora e o custo ocupa a linha. */}
+        {isLodging ? (
+          <>
+            {statusField}
+            <div className="sm:col-span-2">{costField}</div>
+          </>
+        ) : (
+          <>
+            {costField}
+            {statusField}
+          </>
+        )}
       </div>
       <WarningList warnings={review(toActivityInput(values, isLodging)).warnings} />
       {generalError && <Alert variant="error">{generalError}</Alert>}

@@ -380,7 +380,7 @@ describe('lodging', () => {
     await click(await within(modal).findByRole('button', { name: /Hotel Vista/ }))
 
     expect(within(modal).queryByLabelText('Duração: horas')).not.toBeInTheDocument()
-    expect(modal).toHaveTextContent('Pela estadia toda.')
+    expect(modal).toHaveTextContent('Por pessoa, pela estadia toda.')
     await pickDay(modal, 'Entrada', '16 de janeiro de 2027')
     await pickDay(modal, 'Saída', '19 de janeiro de 2027')
     await pickOption(modal, 'Horário de entrada', '14:00')
