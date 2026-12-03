@@ -10,7 +10,7 @@ function stub(fetchMock: ReturnType<typeof vi.fn>) {
 
 const request = (fetchMock: ReturnType<typeof vi.fn>) => fetchMock.mock.calls[0][0] as Request
 
-describe('catalog photo and discovery services', () => {
+describe('catalog photo service', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
@@ -40,17 +40,5 @@ describe('catalog photo and discovery services', () => {
     await expect(
       uploadCatalogPhoto('destination', 'x', new File([], 'a.jpg')),
     ).rejects.toMatchObject({ status: 403 })
-  })
-
-  it('asks for places of a type around a destination', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(json({ data: [], imported: 0, attribution: 'x' }))
-    stub(fetchMock)
-    const { discoverActivities } = await import('./discovery')
-
-    await expect(discoverActivities('d1', 'FOOD')).resolves.toMatchObject({ imported: 0 })
-
-    expect(request(fetchMock).url).toBe(
-      'http://api.test/api/destination-catalog/d1/activities?type=FOOD&limit=20',
-    )
   })
 })

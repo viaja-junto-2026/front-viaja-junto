@@ -2,7 +2,6 @@ import { MapPinOff } from 'lucide-react'
 import { useParams } from 'react-router'
 import { ErrorState } from '../components/feedback/ErrorState'
 import { Container } from '../components/layout/Container'
-import { DiscoverActivities } from '../components/destinations/DiscoverActivities'
 import { LoadingSkeleton } from '../components/feedback/LoadingSkeleton'
 import { ReviewComposer } from '../components/reviews/ReviewComposer'
 import { REVIEWS_SECTION_ID } from '../components/reviews/reviewsSection'
@@ -67,8 +66,6 @@ function DestinationDetailsContent({ id }: { id: string }) {
 
       <Container className="flex flex-col gap-16 py-12">
         <DestinationActivitiesSection destinationId={destination.id} />
-
-        <DiscoverActivities destinationId={destination.id} />
 
         <section id={REVIEWS_SECTION_ID} aria-label="Avaliações" className="flex flex-col gap-6">
           <SectionHeader title="Avaliações">

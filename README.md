@@ -10,7 +10,7 @@ Front-end do projeto Viaja Junto, feito com **React + Vite + TypeScript**.
 - Registrar as despesas do grupo, dividir entre as pessoas e ver quem deve a quem.
 - Convidar pessoas por código, com permissões de edição ou só leitura, e receber avisos das mudanças.
 - Avaliar destinos e atividades e ver o perfil, com os carimbos dos países visitados.
-- Buscar mais lugares em volta de um destino e, como administrador, trocar a foto de um destino ou de uma atividade.
+- Como administrador, trocar a foto de um destino ou de uma atividade.
 
 O que ficou de fora está em [Limitações conhecidas](docs/ARCHITECTURE.md#limitações-conhecidas).
 

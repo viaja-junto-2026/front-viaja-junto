@@ -4,15 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../auth/authContext'
 import { AdminPhotoButton } from '../components/catalog/AdminPhotoButton'
-import { DiscoverActivities } from '../components/destinations/DiscoverActivities'
 import { ApiError } from '../services/apiError'
 import { uploadCatalogPhoto } from '../services/catalogPhotos'
-import { discoverActivities, type DiscoveredActivities } from '../services/discovery'
 import { makeAuthValue, testUser } from '../test/auth'
 import { createTestQueryClient } from '../test/query'
 
 vi.mock('../services/catalogPhotos', () => ({ uploadCatalogPhoto: vi.fn() }))
-vi.mock('../services/discovery', () => ({ discoverActivities: vi.fn(), DISCOVERY_LIMIT: 20 }))
 
 const admin = { ...testUser, role: 'ADMIN' as const }
 
@@ -79,67 +76,5 @@ describe('changing a catalog photo', () => {
     await userEvent.click(within(modal).getByRole('button', { name: 'Enviar' }))
 
     expect(await within(modal).findByRole('alert')).toHaveTextContent('Você não tem permissão')
-  })
-})
-
-describe('looking for more places', () => {
-  const discover = <DiscoverActivities destinationId="d1" />
-  const answer = (imported: number, names: string[]): DiscoveredActivities => ({
-    imported,
-    attribution: 'Powered by Google',
-    data: names.map((name, index) => ({ id: `a${index}`, name })) as DiscoveredActivities['data'],
-  })
-
-  it('is not offered to a visitor', () => {
-    renderWith(discover, makeAuthValue({ status: 'unauthenticated', user: null }))
-
-    expect(screen.queryByRole('region', { name: 'Buscar mais lugares' })).not.toBeInTheDocument()
-  })
-
-  it('searches tours and shows what entered the catalog, with the credit', async () => {
-    vi.mocked(discoverActivities).mockResolvedValue(answer(2, ['Louvre', 'Orsay']))
-    renderWith(discover)
-
-    await userEvent.click(button('Buscar lugares'))
-
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      '2 lugares novos entraram no catálogo. A busca devolveu 2 lugares.',
-    )
-    expect(screen.getByRole('list', { name: 'Lugares encontrados' })).toHaveTextContent('Louvre')
-    expect(screen.getByText('Powered by Google')).toBeInTheDocument()
-    expect(discoverActivities).toHaveBeenCalledWith('d1', 'TOUR')
-  })
-
-  it.each([
-    [answer(1, ['Louvre']), '1 lugar novo entrou no catálogo. A busca devolveu 1 lugar.'],
-    [answer(0, ['Louvre']), 'Nenhum lugar novo desta vez. A busca devolveu 1 lugar do catálogo.'],
-    [answer(0, []), 'Nenhum lugar novo desta vez. A busca devolveu 0 lugares do catálogo.'],
-  ])('says what the search did (%#)', async (result, message) => {
-    vi.mocked(discoverActivities).mockResolvedValue(result)
-    renderWith(discover)
-
-    await userEvent.click(button('Buscar lugares'))
-
-    expect(await screen.findByText(message)).toBeInTheDocument()
-  })
-
-  it('searches the chosen type', async () => {
-    vi.mocked(discoverActivities).mockResolvedValue(answer(0, []))
-    renderWith(discover)
-
-    await userEvent.click(screen.getByRole('combobox', { name: 'Tipo de lugar' }))
-    await userEvent.click(screen.getByRole('option', { name: 'Comida' }))
-    await userEvent.click(button('Buscar lugares'))
-
-    await waitFor(() => expect(discoverActivities).toHaveBeenCalledWith('d1', 'FOOD'))
-  })
-
-  it('explains when the places service is not available', async () => {
-    vi.mocked(discoverActivities).mockRejectedValue(ApiError.fromResponse(503))
-    renderWith(discover)
-
-    await userEvent.click(button('Buscar lugares'))
-
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
   })
 })
