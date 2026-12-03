@@ -12,8 +12,6 @@ include:
   - path:
       - ./backend/docker-compose.yml
       - ./backend/docker-compose.demo.yml
-      # Deste repositório: guarda as fotos enviadas entre uma execução e outra.
-      - ./docker/compose.photos.yml
 
 services:
   web:
@@ -31,10 +29,9 @@ services:
       api:
         condition: service_healthy
 
-  # Põe as fotos de demonstração no ar pelas rotas da API, depois que os dados de
-  # demonstração são carregados. A lista está em demo-photos/manifest.json: cada foto é
-  # baixada do Wikimedia Commons só na primeira vez e fica no volume `photo-cache`.
-  # O que já está no ar é pulado. O serviço termina quando acaba.
+  # Aponta as fotos dos catálogos para o Wikimedia Commons, pelas rotas da API, depois que os
+  # dados de demonstração são carregados. A lista está em demo-photos/manifest.json; nenhuma
+  # imagem é baixada. O que já está certo é pulado. O serviço termina quando acaba.
   photos:
     image: node:22-alpine
     container_name: viajajunto-photos
@@ -43,12 +40,10 @@ services:
     volumes:
       - ./scripts/demo-photos:/app:ro
       - ./demo-photos:/photos:ro
-      - photo-cache:/cache
       # A assinatura do acesso de demonstração é a do back-end, só para leitura.
       - ./backend/prisma/demo-helpers.mjs:/helpers/demo-helpers.mjs:ro
     environment:
       API_URL: http://api:3000/api
-      STORAGE_URL: http://ministack:4566
       DEMO_HELPERS: /helpers/demo-helpers.mjs
       JWT_SECRET: ${JWT_SECRET:-}
     depends_on:
@@ -56,6 +51,3 @@ services:
         condition: service_completed_successfully
       api:
         condition: service_healthy
-
-volumes:
-  photo-cache:

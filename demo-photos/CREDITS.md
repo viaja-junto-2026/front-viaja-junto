@@ -1,9 +1,8 @@
 # Créditos das fotos de demonstração
 
-As fotos vêm do [Wikimedia Commons](https://commons.wikimedia.org) e não são guardadas neste
-repositório: o Docker as baixa na primeira execução. São usadas em tamanho reduzido, sem outras
-alterações no arquivo. O app pode recortá-las para caber nos cards. Cada uma segue a licença
-indicada.
+As fotos vêm do [Wikimedia Commons](https://commons.wikimedia.org) e não são baixadas nem guardadas
+por este projeto: o navegador as carrega direto de lá, em tamanho reduzido, sem alterações no
+arquivo. O app pode recortá-las para caber nos cards. Cada uma segue a licença indicada.
 
 | Lugar                                           | Foto (página no Commons)                                                                                                                                                                                                                                                                                                                                                                                                   | Autoria                                                                                                                  | Licença                                                                      |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
