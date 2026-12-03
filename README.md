@@ -14,22 +14,20 @@ Front-end do projeto Viaja Junto, feito com **React + Vite + TypeScript**.
 
 O que ficou de fora está em [Limitações conhecidas](docs/ARCHITECTURE.md#limitações-conhecidas).
 
-## Requisitos
+## Como rodar (front + back com um comando)
 
-- Node.js 22+
-- [pnpm](https://pnpm.io) 11 (`corepack enable` já resolve a versão pelo `packageManager`)
+**Requisitos:** [Docker](https://www.docker.com/products/docker-desktop/) com Compose e Git. Não é preciso instalar Node nem configurar nada. As portas 5173, 3000 e 4566 precisam estar livres.
 
-## Como rodar com Docker (front + back)
-
-O back-end vem do submodule `backend/` ([ViajaJunto/viaja-junto.server](https://github.com/ViajaJunto/viaja-junto.server)). Clone com os submodules:
+O back-end vem do submodule `backend/` ([ViajaJunto/viaja-junto.server](https://github.com/ViajaJunto/viaja-junto.server)), então clone **com os submodules** (o download em ZIP não traz o back-end):
 
 ```bash
 git clone --recurse-submodules https://github.com/viaja-junto-2026/front-viaja-junto.git
+cd front-viaja-junto
 # se já clonou sem eles: git submodule update --init
-docker compose up --build
+docker compose up -d --build
 ```
 
-Sobe PostgreSQL, migrations, API, dados de demonstração e o front. Não precisa configurar nada.
+Esse único comando sobe o PostgreSQL, as migrations, a API, o armazenamento de fotos, os dados de demonstração e o front. Depois da primeira vez, basta `docker compose up -d`.
 
 | Serviço | URL                        |
 | ------- | -------------------------- |
@@ -37,9 +35,48 @@ Sobe PostgreSQL, migrations, API, dados de demonstração e o front. Não precis
 | API     | http://localhost:3000/api  |
 | Swagger | http://localhost:3000/docs |
 
-Para usar o login real do Google, copie `.env.example` para `.env` e preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (passo a passo em [docs/SCOPE.md](docs/SCOPE.md#login-com-google)). **Sem isso, só as páginas públicas funcionam pela interface:** home e catálogos.
+- **Desligar:** `docker compose down`. Os dados são mantidos.
+- **Começar do zero:** `docker compose down -v`. **Apaga** viagens, contas e fotos enviadas.
+- O aviso `The "JWT_SECRET" variable is not set` é esperado: a configuração de demonstração do back-end preenche um valor padrão.
 
-A viagem de demonstração pertence à conta de demonstração, então não aparece para quem entra com o Google. Para mostrar a colaboração, use duas contas Google no mesmo ambiente: uma cria a viagem e a outra entra pelo código.
+### Como entrar no app
+
+Sem nenhuma configuração, as páginas públicas (home e catálogos) já funcionam. Para as telas que pedem login, há dois caminhos.
+
+**1. Login com Google (o do produto).** Copie `.env.example` para `.env`, preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` (passo a passo em [docs/SCOPE.md](docs/SCOPE.md#login-com-google)) e rode `docker compose up -d` de novo. Para mostrar a colaboração, use duas contas Google no mesmo ambiente: uma cria a viagem e a outra entra pelo código.
+
+**2. Conta de demonstração (sem Google).** Ela já é **administradora** e tem a viagem "Eurotrip 2027". Pegue o acesso (a **última** linha longa que começa com `eyJ`, válida por 24 horas):
+
+```bash
+docker logs viajajunto-seed
+```
+
+Abra http://localhost:5173, abra o console do navegador (F12) e rode, colando o acesso no lugar indicado:
+
+```js
+localStorage.setItem('viajajunto.session', JSON.stringify({ token: 'COLE_AQUI', expiresAt: null }))
+location.reload()
+```
+
+Para sair: `localStorage.removeItem('viajajunto.session')`.
+
+### Como testar como administrador
+
+Só o administrador vê o botão **Trocar foto**, nas páginas de destino e de atividade. A conta de demonstração (acima) já é administradora. Uma conta do Google nasce comum: **entre no app uma vez** e depois promova-a, trocando o e-mail.
+
+Bash (macOS, Linux ou Git Bash):
+
+```bash
+docker exec viajajunto-postgres psql -U postgres -d viajajunto -c "UPDATE \"user\" SET role = 'ADMIN' WHERE email = 'seu-email@gmail.com';"
+```
+
+PowerShell (Windows):
+
+```powershell
+'UPDATE "user" SET role = ''ADMIN'' WHERE email = ''seu-email@gmail.com'';' | docker exec -i viajajunto-postgres psql -U postgres -d viajajunto
+```
+
+A resposta deve ser `UPDATE 1` (`UPDATE 0` significa que nenhuma conta tem esse e-mail). Recarregue a página. Para voltar a ser comum, rode o mesmo comando com `'USER'`.
 
 ### Fotos de demonstração
 
@@ -55,6 +92,8 @@ O serviço `photos` do Docker põe fotos nos 64 destinos e em 352 dos 354 passei
 A lista das fotos está em [`demo-photos/manifest.json`](demo-photos/manifest.json), e a autoria e a licença de cada uma, em [`demo-photos/CREDITS.md`](demo-photos/CREDITS.md). Nenhuma imagem é guardada no repositório nem no computador.
 
 ## Como rodar localmente (sem Docker)
+
+Para desenvolver o front. Precisa de Node.js 22+ e [pnpm](https://pnpm.io) 11 (`corepack enable` já resolve a versão pelo `packageManager`), com a API rodando (por exemplo, pelo Docker acima).
 
 ```bash
 pnpm install
