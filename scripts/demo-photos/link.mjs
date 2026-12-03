@@ -1,7 +1,8 @@
 /**
  * Grava nos catálogos o endereço de cada foto de demonstração, pelas rotas oficiais da API
  * (só administradores). Nenhuma imagem é baixada nem enviada: o navegador a carrega direto
- * do Wikimedia Commons. Quem já está com o endereço certo é pulado.
+ * do Wikimedia Commons. Quem já está com o endereço certo é pulado, e quem tem outra foto que
+ * ainda abre (uma enviada pelo app) também: ela não é sobrescrita.
  */
 const resources = { destination: 'destination-catalog', activity: 'activity-catalog' }
 const same = (a, b) => a?.trim().toLocaleLowerCase('pt-BR') === b?.trim().toLocaleLowerCase('pt-BR')
@@ -18,12 +19,14 @@ export function findTarget(entry, items) {
  * @param {string} options.apiUrl Endereço da API, terminado em `/api`.
  * @param {string} options.token Acesso de um administrador.
  * @param {Array<{kind: string, name: string, city?: string, url: string}>} options.entries
+ * @param {(photoUrl: string) => Promise<boolean>} [options.isOnline] A outra foto ainda abre?
  * @returns {Promise<{linked: number, skipped: number, failures: string[]}>}
  */
 export async function linkPhotos({
   apiUrl,
   token,
   entries,
+  isOnline = async () => false,
   fetch = globalThis.fetch,
   wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   log = console.log,
@@ -75,7 +78,10 @@ export async function linkPhotos({
       try {
         const target = findTarget(entry, items)
         if (!target) throw new Error('not found in the catalog')
-        if (target.photoUrl === entry.url) {
+        if (
+          target.photoUrl === entry.url ||
+          (target.photoUrl && (await isOnline(target.photoUrl)))
+        ) {
           result.skipped += 1
           continue
         }

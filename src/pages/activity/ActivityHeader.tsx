@@ -1,5 +1,6 @@
 import { MapPin, MessageSquare, Star } from 'lucide-react'
 import { activityTypeIcons } from '../../components/activities/activityTypeIcons'
+import { AdminPhotoButton } from '../../components/catalog/AdminPhotoButton'
 import { ReviewsLink } from '../../components/reviews/ReviewsLink'
 import { DetailHero } from '../../components/ui/DetailHero'
 import { DisplayTitle } from '../../components/ui/DisplayTitle'
@@ -63,6 +64,7 @@ export function ActivityHeader({ activity }: ActivityHeaderProps) {
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
         <ReviewsLink />
+        <AdminPhotoButton kind="activity" id={activity.id} name={name} />
         {activity.destinationId && (
           <TextLink to={paths.destinationDetails(activity.destinationId)}>Ver destino</TextLink>
         )}
