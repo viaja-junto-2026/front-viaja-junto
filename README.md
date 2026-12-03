@@ -101,10 +101,11 @@ backend/        submodule do back-end (somente leitura)
 
 ## Documentação
 
-| Documento                                    | Conteúdo                                         |
-| -------------------------------------------- | ------------------------------------------------ |
-| [docs/CONTEXT.md](docs/CONTEXT.md)           | O produto, as regras de negócio e o glossário    |
-| [docs/SCOPE.md](docs/SCOPE.md)               | Telas, situação de cada extra e login com Google |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitetura, bibliotecas, limitações e decisões  |
-| [docs/DESIGN.md](docs/DESIGN.md)             | Design system                                    |
-| [docs/RULES.md](docs/RULES.md)               | Regras do projeto                                |
+| Documento                                    | Conteúdo                                              |
+| -------------------------------------------- | ----------------------------------------------------- |
+| [docs/CONTEXT.md](docs/CONTEXT.md)           | O produto, as regras de negócio e o glossário         |
+| [docs/SCOPE.md](docs/SCOPE.md)               | Telas, situação de cada extra e login com Google      |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitetura, bibliotecas, limitações e decisões       |
+| [docs/DESIGN.md](docs/DESIGN.md)             | Design system                                         |
+| [docs/RULES.md](docs/RULES.md)               | Regras do projeto                                     |
+| [docs/AI_USAGE.md](docs/AI_USAGE.md)         | Uso de IA, prompts e o que foi descartado ou revisado |
