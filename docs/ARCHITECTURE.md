@@ -52,7 +52,7 @@ src/
   types/        tipos compartilhados
   utils/        funções puras compartilhadas (format, labels, errorMessages, getInitials...)
   test/         setup dos testes
-docker/         arquivos de apoio do Docker (nginx.conf, compose.photos.yml)
+docker/         arquivos de apoio do Docker (nginx.conf)
 scripts/        scripts de apoio (demo-photos: fotos de demonstração)
 demo-photos/    lista e créditos das fotos de demonstração (sem imagens)
 docs/           documentação
@@ -299,6 +299,7 @@ O back-end não foi alterado: o submodule é o do repositório original.
 - **Privacidade:** `GET /users/{id}` devolve o e-mail a qualquer pessoa logada. O app guarda só o nome, mas a limitação é da API.
 - **Avisos:** não há envio na hora; o app consulta a API de tempos em tempos.
 - **Créditos das fotos:** o app não os mostra junto da imagem; estão em `demo-photos/CREDITS.md`.
+- **Fotos sem internet:** vêm direto do Wikimedia Commons, então não aparecem offline.
 
 ## Testes
 
@@ -308,7 +309,7 @@ O back-end não foi alterado: o submodule é o do repositório original.
 ## Docker e CI
 
 - **Docker:** o `docker-compose.yml` da raiz inclui o compose do back-end (submodule) e adiciona o front. `docker compose up --build` sobe Postgres, migrations, API e front, com dados de demonstração.
-- **Fotos de demonstração:** o serviço `photos` (`scripts/demo-photos/`, Node sem dependências) lê `demo-photos/manifest.json`, baixa cada foto do Wikimedia Commons só na primeira vez (volume `photo-cache`) e a envia pelas rotas oficiais de upload da API, com o acesso da conta de demonstração, que é administradora. O back-end não é alterado. Lugares cuja foto ainda abre são pulados. A API aceita 10 envios por minuto em cada rota, e o serviço respeita o `Retry-After`, então a primeira execução leva cerca de 50 minutos. O `docker/compose.photos.yml` liga a persistência do S3 emulado (volume `photo-storage`).
+- **Fotos de demonstração:** o serviço `photos` (`scripts/demo-photos/`, Node sem dependências) lê `demo-photos/manifest.json` e grava o endereço de cada foto no Wikimedia Commons no campo `photoUrl` do destino ou da atividade (`PATCH` dos catálogos), com o acesso da conta de demonstração, que é administradora. **Nenhuma imagem é baixada nem enviada**, e o back-end não é alterado. Quem já aponta para o endereço certo é pulado; um endereço diferente é substituído, porque a lista é a referência. Destinos e atividades vão ao mesmo tempo, já que a API conta o limite de cada rota à parte (60 alterações por minuto), e o serviço respeita o `Retry-After`. As fotos dependem de internet e do Wikimedia; sem eles, o card usa o desenho de quem não tem foto. A versão anterior baixava e enviava cada arquivo, o que levava cerca de 50 minutos pelo limite de envios.
   - As fotos são de domínio público, CC0, CC BY ou CC BY-SA; autoria e licença estão em `demo-photos/CREDITS.md`. O app não mostra o crédito junto da imagem, porque a API não guarda esse dado. As imagens não entram no repositório.
 - **CI** (`.github/workflows/ci.yml`), a cada push e PR para `main`, `develop` e `deploy`:
   - `CI audit`: `pnpm audit` das dependências (também roda todo dia).
@@ -318,23 +319,24 @@ O back-end não foi alterado: o submodule é o do repositório original.
 
 ## Decisões
 
-| Data       | Decisão                                          | Motivo                                                                                     |
-| ---------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| 2026-11-17 | Tailwind v4 com tokens em `@theme`               | Tokens centralizados e verificáveis por lint                                               |
-| 2026-11-17 | Mocks só em testes; app usa o back-end real      | Requisito do professor                                                                     |
-| 2026-11-17 | Cobertura mínima de 70%                          | Requisito do professor                                                                     |
-| 2026-11-17 | openapi-typescript + openapi-fetch               | Só tipos gerados; serviços e hooks são nossos                                              |
-| 2026-11-18 | Paleta rubi, bordô e rosa antigo sobre bege      | Identidade visual escolhida pelo grupo (DESIGN.md)                                         |
-| 2026-11-18 | Fontes hospedadas com `@fontsource`              | Sem dependência do Google Fonts em tempo de execução                                       |
-| 2026-11-18 | Ícones com `lucide-react`                        | Estilo combina com o design; ícones de viagem cobertos                                     |
-| 2026-11-18 | Rotas com react-router e um layout compartilhado | Navegação única e responsiva; cada tela só preenche a sua página                           |
-| 2026-11-18 | Token da sessão em localStorage com expiração    | Sessão sobrevive ao recarregar e nunca usa token vencido; risco de XSS reduzido pelo React |
-| 2026-11-18 | Componentes com `cva` + `clsx`, modal próprio    | Variantes tipadas, sem `tailwind-merge` e sem biblioteca só para o modal                   |
-| 2026-11-18 | TanStack Query para buscas e mutações            | Cache, refetch e invalidação prontos; evita cada tela reescrever isso                      |
-| 2026-11-18 | `ApiError` + `unwrap` e textos de erro em pt-BR  | Toda tela mostra as mesmas mensagens; 422 devolve o erro por campo                         |
-| 2026-11-27 | Botões e campos só em `components/ui`, com lint  | Interface consistente, sem controle montado à mão na página                                |
-| 2026-11-27 | Calendário e lista suspensa próprios             | Mesmo visual em todos os navegadores, sem biblioteca extra                                 |
-| 2026-11-27 | Regras de coerência do roteiro no app            | O back-end é somente leitura e não barra itens repetidos ou fora das datas                 |
-| 2026-12-01 | Despesas na menor unidade da moeda               | É como a API guarda; evita erro de arredondamento e funciona para moedas sem centavos      |
-| 2026-11-29 | Sem a página "Avaliações" no menu                | Não é pedida pelos requisitos; avaliar fica na página do destino ou da atividade           |
-| 2026-11-30 | Fotos de demonstração por um serviço do Docker   | Demo com fotos sem alterar o back-end nem guardar imagens no repositório                   |
+| Data       | Decisão                                          | Motivo                                                                                            |
+| ---------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 2026-11-17 | Tailwind v4 com tokens em `@theme`               | Tokens centralizados e verificáveis por lint                                                      |
+| 2026-11-17 | Mocks só em testes; app usa o back-end real      | Requisito do professor                                                                            |
+| 2026-11-17 | Cobertura mínima de 70%                          | Requisito do professor                                                                            |
+| 2026-11-17 | openapi-typescript + openapi-fetch               | Só tipos gerados; serviços e hooks são nossos                                                     |
+| 2026-11-18 | Paleta rubi, bordô e rosa antigo sobre bege      | Identidade visual escolhida pelo grupo (DESIGN.md)                                                |
+| 2026-11-18 | Fontes hospedadas com `@fontsource`              | Sem dependência do Google Fonts em tempo de execução                                              |
+| 2026-11-18 | Ícones com `lucide-react`                        | Estilo combina com o design; ícones de viagem cobertos                                            |
+| 2026-11-18 | Rotas com react-router e um layout compartilhado | Navegação única e responsiva; cada tela só preenche a sua página                                  |
+| 2026-11-18 | Token da sessão em localStorage com expiração    | Sessão sobrevive ao recarregar e nunca usa token vencido; risco de XSS reduzido pelo React        |
+| 2026-11-18 | Componentes com `cva` + `clsx`, modal próprio    | Variantes tipadas, sem `tailwind-merge` e sem biblioteca só para o modal                          |
+| 2026-11-18 | TanStack Query para buscas e mutações            | Cache, refetch e invalidação prontos; evita cada tela reescrever isso                             |
+| 2026-11-18 | `ApiError` + `unwrap` e textos de erro em pt-BR  | Toda tela mostra as mesmas mensagens; 422 devolve o erro por campo                                |
+| 2026-11-27 | Botões e campos só em `components/ui`, com lint  | Interface consistente, sem controle montado à mão na página                                       |
+| 2026-11-27 | Calendário e lista suspensa próprios             | Mesmo visual em todos os navegadores, sem biblioteca extra                                        |
+| 2026-11-27 | Regras de coerência do roteiro no app            | O back-end é somente leitura e não barra itens repetidos ou fora das datas                        |
+| 2026-12-01 | Despesas na menor unidade da moeda               | É como a API guarda; evita erro de arredondamento e funciona para moedas sem centavos             |
+| 2026-11-29 | Sem a página "Avaliações" no menu                | Não é pedida pelos requisitos; avaliar fica na página do destino ou da atividade                  |
+| 2026-11-30 | Fotos de demonstração por um serviço do Docker   | Demo com fotos sem alterar o back-end nem guardar imagens no repositório                          |
+| 2026-12-03 | Fotos de demonstração só por endereço            | Primeira execução em minutos, sem baixar nem guardar imagens; passa a exigir internet para vê-las |

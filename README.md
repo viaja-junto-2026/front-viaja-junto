@@ -42,14 +42,16 @@ A viagem de demonstração pertence à conta de demonstração, então não apar
 
 ### Fotos de demonstração
 
-O serviço `photos` do Docker põe no ar as fotos dos 64 destinos e de 352 dos 354 passeios do catálogo. Hotéis e restaurantes, que são inventados pelos dados de demonstração, ficam sem foto.
+O serviço `photos` do Docker põe fotos nos 64 destinos e em 352 dos 354 passeios do catálogo. Hotéis e restaurantes, que são inventados pelos dados de demonstração, ficam sem foto.
 
-- **Rode antes de apresentar.** Na primeira vez é preciso ter internet, e o envio leva cerca de 50 minutos, porque a API aceita poucos envios por minuto. O app já pode ser usado enquanto isso, e os destinos vêm primeiro.
-- **Nas próximas vezes**, o que já está no ar é pulado. As fotos baixadas também ficam guardadas no computador.
+**Nenhuma imagem é baixada:** o serviço grava nos catálogos o endereço de cada foto no Wikimedia Commons, e o navegador a carrega de lá.
+
+- **Primeira execução:** leva alguns minutos, porque a API aceita um número limitado de alterações por minuto. O app já pode ser usado enquanto isso.
+- **Nas próximas vezes**, o que já está certo é pulado.
+- **É preciso internet para ver as fotos.** Sem ela, os cards aparecem como os que não têm foto.
 - **Para acompanhar:** `docker compose logs -f photos`. Se alguma falhar, `docker compose up photos` tenta de novo.
-- `docker compose down -v` apaga os volumes, e com eles as fotos: a execução seguinte começa do zero.
 
-A lista das fotos está em [`demo-photos/manifest.json`](demo-photos/manifest.json), e a autoria e a licença de cada uma, em [`demo-photos/CREDITS.md`](demo-photos/CREDITS.md). Nenhuma imagem é guardada no repositório.
+A lista das fotos está em [`demo-photos/manifest.json`](demo-photos/manifest.json), e a autoria e a licença de cada uma, em [`demo-photos/CREDITS.md`](demo-photos/CREDITS.md). Nenhuma imagem é guardada no repositório nem no computador.
 
 ## Como rodar localmente (sem Docker)
 
@@ -90,7 +92,7 @@ src/
   types/        tipos compartilhados
   utils/        funções puras compartilhadas
 docker/         arquivos de apoio do Docker
-scripts/        fotos de demonstração (download e envio)
+scripts/        fotos de demonstração (grava os endereços)
 demo-photos/    lista e créditos das fotos de demonstração
 docs/           documentação
 backend/        submodule do back-end (somente leitura)
