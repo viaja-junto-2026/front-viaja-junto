@@ -19,12 +19,35 @@ services:
       context: .
       args:
         # Must be reachable from the browser, so it points to the published API port.
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api}
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
     container_name: viajajunto-web
     restart: unless-stopped
     ports:
       # 5173 is the origin the back-end allows in CORS and redirects to after sign-in.
       - '${WEB_PORT:-5173}:80'
     depends_on:
+      api:
+        condition: service_healthy
+
+  # Aponta as fotos dos catálogos para o Wikimedia Commons, pelas rotas da API, depois que os
+  # dados de demonstração são carregados. A lista está em demo-photos/manifest.json; nenhuma
+  # imagem é baixada. O que já está certo é pulado. O serviço termina quando acaba.
+  photos:
+    image: node:22-alpine
+    container_name: viajajunto-photos
+    restart: 'no'
+    command: node /app/main.mjs
+    volumes:
+      - ./scripts/demo-photos:/app:ro
+      - ./demo-photos:/photos:ro
+      # A assinatura do acesso de demonstração é a do back-end, só para leitura.
+      - ./backend/prisma/demo-helpers.mjs:/helpers/demo-helpers.mjs:ro
+    environment:
+      API_URL: http://api:3000/api
+      DEMO_HELPERS: /helpers/demo-helpers.mjs
+      JWT_SECRET: ${JWT_SECRET:-}
+    depends_on:
+      seed:
+        condition: service_completed_successfully
       api:
         condition: service_healthy
