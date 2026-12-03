@@ -1,4 +1,5 @@
 import { Building2, Earth, Landmark, MessageSquare, Star, Trees, Umbrella } from 'lucide-react'
+import { AdminPhotoButton } from '../../components/catalog/AdminPhotoButton'
 import { ReviewsLink } from '../../components/reviews/ReviewsLink'
 import { DetailHero } from '../../components/ui/DetailHero'
 import { DisplayTitle } from '../../components/ui/DisplayTitle'
@@ -69,8 +70,9 @@ export function DestinationHeader({ destination }: DestinationHeaderProps) {
         <p className="text-body-md text-gray-ink">{destination.description}</p>
       )}
 
-      <div className="pt-2">
+      <div className="flex flex-wrap items-center gap-3 pt-2">
         <ReviewsLink />
+        <AdminPhotoButton kind="destination" id={destination.id} name={name} />
       </div>
     </DetailHero>
   )

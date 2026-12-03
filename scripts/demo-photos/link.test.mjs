@@ -99,6 +99,17 @@ describe('linkPhotos', () => {
     await expect(run(fetch)).resolves.toMatchObject({ linked: 1, skipped: 0 })
   })
 
+  it('keeps a photo uploaded in the app while it still opens', async () => {
+    const uploaded = 'http://localhost:4566/bucket/paris.jpg'
+    const fetch = api({ 'destination-catalog': [{ id: 'd1', name: 'Paris', photoUrl: uploaded }] })
+    const isOnline = vi.fn().mockResolvedValue(true)
+
+    await expect(run(fetch, [paris], { isOnline })).resolves.toMatchObject({ skipped: 1 })
+
+    expect(isOnline).toHaveBeenCalledWith(uploaded)
+    expect(patches(fetch)).toHaveLength(0)
+  })
+
   it('waits and tries again when the API asks to slow down', async () => {
     const wait = vi.fn()
     const answers = [json({}, 429, { 'retry-after': '2' }), json({}, 429), json({})]

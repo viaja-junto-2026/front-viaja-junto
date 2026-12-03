@@ -10,6 +10,7 @@ Front-end do projeto Viaja Junto, feito com **React + Vite + TypeScript**.
 - Registrar as despesas do grupo, dividir entre as pessoas e ver quem deve a quem.
 - Convidar pessoas por código, com permissões de edição ou só leitura, e receber avisos das mudanças.
 - Avaliar destinos e atividades e ver o perfil, com os carimbos dos países visitados.
+- Como administrador, trocar a foto de um destino ou de uma atividade.
 
 O que ficou de fora está em [Limitações conhecidas](docs/ARCHITECTURE.md#limitações-conhecidas).
 
@@ -100,10 +101,11 @@ backend/        submodule do back-end (somente leitura)
 
 ## Documentação
 
-| Documento                                    | Conteúdo                                         |
-| -------------------------------------------- | ------------------------------------------------ |
-| [docs/CONTEXT.md](docs/CONTEXT.md)           | O produto, as regras de negócio e o glossário    |
-| [docs/SCOPE.md](docs/SCOPE.md)               | Telas, situação de cada extra e login com Google |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitetura, bibliotecas, limitações e decisões  |
-| [docs/DESIGN.md](docs/DESIGN.md)             | Design system                                    |
-| [docs/RULES.md](docs/RULES.md)               | Regras do projeto                                |
+| Documento                                    | Conteúdo                                              |
+| -------------------------------------------- | ----------------------------------------------------- |
+| [docs/CONTEXT.md](docs/CONTEXT.md)           | O produto, as regras de negócio e o glossário         |
+| [docs/SCOPE.md](docs/SCOPE.md)               | Telas, situação de cada extra e login com Google      |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitetura, bibliotecas, limitações e decisões       |
+| [docs/DESIGN.md](docs/DESIGN.md)             | Design system                                         |
+| [docs/RULES.md](docs/RULES.md)               | Regras do projeto                                     |
+| [docs/AI_USAGE.md](docs/AI_USAGE.md)         | Uso de IA, prompts e o que foi descartado ou revisado |

@@ -21,6 +21,7 @@ Parte das ferramentas (pnpm, ESLint, Prettier, Vitest e o pipeline de CI) foi re
 | `@fontsource` (DM Serif Display, Plus Jakarta Sans, Inter) | Fontes da interface              | Fontes do design system hospedadas no projeto: sem requisição ao Google Fonts, funcionam offline e no Docker.                                                                                                   |
 | lucide-react                                               | Ícones                           | Traço limpo e arredondado que combina com o design, com os ícones de viagem necessários, tipado e importado ícone a ícone (bundle leve).                                                                        |
 | jiti                                                       | Ler `eslint.config.ts`           | Permite a configuração do ESLint em TypeScript, sem nenhum arquivo JS no projeto.                                                                                                                               |
+| globals                                                    | Variáveis globais no ESLint      | Lista pronta das globais do navegador, para o lint não acusar `window` e `document` como indefinidos.                                                                                                           |
 | nginx                                                      | Servir o build no Docker         | Imagem pequena e fallback para rotas da SPA.                                                                                                                                                                    |
 | openapi-typescript                                         | Gerar tipos do contrato          | Gera só tipos (sem código em runtime) a partir do OpenAPI do back-end, então o TS acusa qualquer divergência.                                                                                                   |
 | openapi-fetch                                              | Cliente HTTP tipado              | Cliente leve (sobre `fetch`) que usa os tipos gerados; não adiciona dependências pesadas.                                                                                                                       |
@@ -52,7 +53,7 @@ src/
   types/        tipos compartilhados
   utils/        funções puras compartilhadas (format, labels, errorMessages, getInitials...)
   test/         setup dos testes
-docker/         arquivos de apoio do Docker (nginx.conf)
+docker/         arquivos de apoio do Docker (nginx.conf, compose.photos.yml)
 scripts/        scripts de apoio (demo-photos: fotos de demonstração)
 demo-photos/    lista e créditos das fotos de demonstração (sem imagens)
 docs/           documentação
@@ -294,7 +295,7 @@ O back-end não foi alterado: o submodule é o do repositório original.
 - **Marcar dívida como paga:** o app mostra quem deve a quem, mas não dá baixa, porque a API não tem a rota.
 - **Países visitados (FR11):** aparecem como carimbos no perfil, sem mapa.
 - **Conta e foto de perfil:** não há exclusão de conta, e a API não guarda foto.
-- **Busca no Google Places:** não é usada; as atividades vêm do catálogo.
+- **Busca no Google Places:** não é usada; as atividades vêm do catálogo (passo opcional do happy path).
 - **Coerência do roteiro:** as regras de horários e datas valem só no app (ver "Autenticação", item do `utils/schedule.ts`).
 - **Privacidade:** `GET /users/{id}` devolve o e-mail a qualquer pessoa logada. O app guarda só o nome, mas a limitação é da API.
 - **Avisos:** não há envio na hora; o app consulta a API de tempos em tempos.
@@ -309,8 +310,9 @@ O back-end não foi alterado: o submodule é o do repositório original.
 ## Docker e CI
 
 - **Docker:** o `docker-compose.yml` da raiz inclui o compose do back-end (submodule) e adiciona o front. `docker compose up --build` sobe Postgres, migrations, API e front, com dados de demonstração.
-- **Fotos de demonstração:** o serviço `photos` (`scripts/demo-photos/`, Node sem dependências) lê `demo-photos/manifest.json` e grava o endereço de cada foto no Wikimedia Commons no campo `photoUrl` do destino ou da atividade (`PATCH` dos catálogos), com o acesso da conta de demonstração, que é administradora. **Nenhuma imagem é baixada nem enviada**, e o back-end não é alterado. Quem já aponta para o endereço certo é pulado; um endereço diferente é substituído, porque a lista é a referência. Destinos e atividades vão ao mesmo tempo, já que a API conta o limite de cada rota à parte (60 alterações por minuto), e o serviço respeita o `Retry-After`. As fotos dependem de internet e do Wikimedia; sem eles, o card usa o desenho de quem não tem foto. A versão anterior baixava e enviava cada arquivo, o que levava cerca de 50 minutos pelo limite de envios.
+- **Fotos de demonstração:** o serviço `photos` (`scripts/demo-photos/`, Node sem dependências) lê `demo-photos/manifest.json` e grava o endereço de cada foto no Wikimedia Commons no campo `photoUrl` do destino ou da atividade (`PATCH` dos catálogos), com o acesso da conta de demonstração, que é administradora. **Nenhuma imagem é baixada nem enviada**, e o back-end não é alterado. Quem já aponta para o endereço certo é pulado, e quem tem outra foto que ainda abre (uma enviada pelo app) também, para ela não ser sobrescrita. O `docker/compose.photos.yml` liga a persistência do S3 emulado, para as fotos enviadas sobreviverem a `down` e `up`. Destinos e atividades vão ao mesmo tempo, já que a API conta o limite de cada rota à parte (60 alterações por minuto), e o serviço respeita o `Retry-After`. As fotos dependem de internet e do Wikimedia; sem eles, o card usa o desenho de quem não tem foto. A versão anterior baixava e enviava cada arquivo, o que levava cerca de 50 minutos pelo limite de envios.
   - As fotos são de domínio público, CC0, CC BY ou CC BY-SA; autoria e licença estão em `demo-photos/CREDITS.md`. O app não mostra o crédito junto da imagem, porque a API não guarda esse dado. As imagens não entram no repositório.
+- **Foto enviada pelo app (`AdminPhotoButton`, `services/catalogPhotos.ts`):** nas páginas de destino e de atividade, quem é **administrador** vê "Trocar foto" e envia JPEG, PNG ou WebP de até 5 MB por `PUT .../photo`. Contas do Google nascem comuns; para promover uma no banco local: `docker exec viajajunto-postgres psql -U postgres -d viajajunto -c "UPDATE \"user\" SET role = 'ADMIN' WHERE email = 'pessoa@exemplo.com';"` (o papel é lido a cada pedido).
 - **CI** (`.github/workflows/ci.yml`), a cada push e PR para `main`, `develop` e `deploy`:
   - `CI audit`: `pnpm audit` das dependências (também roda todo dia).
   - `CI quality`: lint, formatação, tipos, testes com cobertura e build.
